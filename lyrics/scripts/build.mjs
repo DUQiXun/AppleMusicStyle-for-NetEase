@@ -8,6 +8,8 @@ import {compile} from "sass";
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const result = await build({
   plugins:[{name:"motion-sass",setup(b){b.onLoad({filter:/\.sass$/},a=>({contents:compile(a.path,{style:"compressed"}).css,loader:"text"}))}}],
+  // Do not inherit tsconfig from the directory containing an extracted source archive.
+  tsconfigRaw:{compilerOptions:{strict:true,target:"ES2021",useDefineForClassFields:false}},
   loader:{".glsl":"text"},
   entryPoints: ["src/index.ts"],
   bundle: true, platform: "browser", format: "iife", target: "chrome91",
