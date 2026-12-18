@@ -569,7 +569,7 @@ function restoreNative() {
 			<h2 class="am-set-title">关于</h2>
 			<Glass class="am-set-card" variant="panel">
 				<div class="am-set-row about">
-					<p class="am-about"><strong>AppleMusicShell v0.1.0</strong></p>
+					<p class="am-about"><strong>AppleMusicShell v0.2.0</strong></p>
 					<ul class="am-about-list">
 						<li>
 							<span>作者 GitHub</span>

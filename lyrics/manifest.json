@@ -8,7 +8,7 @@
     "https://github.com/amll-dev/applemusic-like-lyrics"
   ],
   "description": "AppleMusicShell 逐字歌词；由 AMLL 渲染。不修改宿主安全策略。",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "extension",
   "ncm3-compatible": true,
   "betterncm_version": ">=1.0.0",

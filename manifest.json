@@ -7,7 +7,7 @@
     "https://github.com/DUQiXun"
   ],
   "description": "为 Windows 版网易云音乐提供 Apple Music 风格的第三方界面。与 Apple 或网易无官方关联。",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "commit": "",
   "branch": "",
   "type": "extension",

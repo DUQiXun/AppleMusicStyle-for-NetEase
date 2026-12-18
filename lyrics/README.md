@@ -4,7 +4,7 @@
 
 ## 原生动态封面
 
-安装后，歌词页右上角「动态封面」可启用或关闭联网匹配。默认不联网。启用后，曲名、歌手、专辑和歌曲编号可能按匹配顺序发给 artwork.m8tec.top、Apple 的 iTunes 搜索服务和 music.op.wiki；仅从 mvod.itunes.apple.com 播放匹配到的静音封面视频。不会发送账号、凭据、播放列表或本机路径。某张专辑没有动封、服务不可用、平台禁止访问或用户要求减少动画时，保留静态封面。作品与服务由各自权利人提供，仓库不分发它们的音视频。
+安装后，歌词页右上角「动态封面」可启用或关闭联网匹配。默认不联网。启用后，曲名、歌手、专辑和歌曲编号可能按匹配顺序发给 artwork.m8tec.top、Apple 的 iTunes 搜索服务（itunes.apple.com）和 music.op.wiki；确认匹配后从 music.apple.com 读取对应专辑页面，仅从 mvod.itunes.apple.com 播放匹配到的静音封面视频。不会发送账号、凭据、播放列表或本机路径。某张专辑没有动封、服务不可用、平台禁止访问或用户要求减少动画时，保留静态封面。作品与服务由各自权利人提供，仓库不分发它们的音视频。
 
 曲目匹配、限量预热、码率选择、场景色板、封面遮罩和解码器接管由作者 R19 动封模块移植。转场按真实混音进度混合，不用播放器截图或生成旋转特效模拟。
 
@@ -26,11 +26,7 @@ npm run pack:plugin
 
 使用系统 FFmpeg 和 Chromium 可运行 node fixtures/motion.mjs。测试用本地生成的两段视频走真实 HLS 解码、叠化和换轨，既不读取音乐收藏也不向在线曲库查询。
 
-## 源码白名单
-
-`README.md`、`THIRD_PARTY_NOTICES.md`、`LICENSE`、`manifest.json`、`package.json`、`package-lock.json`、`src/*.ts、src/animated-artwork/*`、`scripts/build.mjs`、`scripts/pack.py`、`fixtures/{test,motion}.mjs`、`vendor/amll-core/src/{interfaces.ts,types.d.ts,lyric-player/,utils/}`、`licenses/runtime-dependencies.json` 和 `licenses/*.txt`。不要把 node_modules、npm 缓存、测试日志、dist 或下载的出版物归档提交至源码。
-
-### 歌词背景与动效
+## 歌词背景与动效
 
 动态背景取当前已解码的静态封面，用 GPL 版 AMLL 的 WebGL 网格绘制；不会为背景另开视频。可设置流速、帧率、渲染精度、冻结，以及歌词的模糊、缩放和弹簧。同 R19 一样，“流体 / 网格 / 新流体”是同一网格引擎的兼容名称；“纯色”不创建 WebGL。窗口隐藏或歌词页关闭后不继续绘制。无 WebGL 或封面不允许跨域读取时，保留可读的静态背景，不绕过安全策略。动封场景继续由其独立图层呈现。新版点阵随机算法不是本次 GPL 源码的一部分，见 [来源与差异](vendor/amll-mesh/NOTICE.md)。
 
