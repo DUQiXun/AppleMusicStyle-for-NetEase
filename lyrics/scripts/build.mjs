@@ -8,12 +8,13 @@ import {compile} from "sass";
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const result = await build({
   plugins:[{name:"motion-sass",setup(b){b.onLoad({filter:/\.sass$/},a=>({contents:compile(a.path,{style:"compressed"}).css,loader:"text"}))}}],
+  loader:{".glsl":"text"},
   entryPoints: ["src/index.ts"],
   bundle: true, platform: "browser", format: "iife", target: "chrome91",
   minify: true, legalComments: "eof", metafile: true, outfile: "dist/ams-lyrics.js",
 });
 for (const filename of Object.keys(result.metafile.inputs)) {
-  assert.ok(/^src\/|^vendor\/amll-core\/src\/(?:interfaces\.ts|types\.d\.ts|lyric-player\/|utils\/)|^node_modules\//.test(filename), filename);
+  assert.ok(/^src\/|^vendor\/amll-core\/src\/(?:interfaces\.ts|types\.d\.ts|lyric-player\/|utils\/)|^vendor\/amll-mesh\/src\/|^node_modules\//.test(filename), filename);
 }
 const bundled = Object.keys(result.metafile.outputs["dist/ams-lyrics.js"].inputs)
   .filter(p => p.startsWith("node_modules/"))

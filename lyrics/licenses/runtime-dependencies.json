@@ -24,6 +24,14 @@
     "sha256": "a352de177b9eb37afb3c37ba05bd71fdaaa9774d6b2c0d65d08adfde29870e7a"
   },
   {
+    "name": "gl-matrix",
+    "version": "4.0.0-beta.2",
+    "license": "MIT",
+    "file": "gl-matrix-4.0.0-beta.2.txt",
+    "source": "Registry package gl-matrix@4.0.0-beta.2 / LICENSE.md",
+    "sha256": "2177f3d5e527312496d621cf0dd007e28a981aaf842d17f0ca712cf957538b35"
+  },
+  {
     "name": "hls.js",
     "version": "1.6.16",
     "license": "Apache-2.0",

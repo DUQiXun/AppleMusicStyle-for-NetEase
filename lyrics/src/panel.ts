@@ -4,6 +4,7 @@ import { parseLyrics, type LyricPayload } from "./parser";
 
 import { mountConfirmedStill } from "./animated-artwork/confirmed-still";
 import { mountMotion } from "./animated-artwork/public-controller";
+import {createVisuals,visualsCSS} from "./visuals";
 import motionStyle from "./animated-artwork/layer.sass";
 
 type Snapshot = {
@@ -84,7 +85,7 @@ export function mountPublicLyrics(): () => void {
   if (!document.body || document.getElementById("amll-view")) return () => {};
   const style = document.createElement("style");
   style.id = "ams-public-lyrics-style";
-  style.textContent = CSS + motionStyle + `
+  style.textContent = CSS + visualsCSS + motionStyle + `
 #amll-view[data-ams-public-lyrics] .amslp-stage{grid-column:1/-1;grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(140px,34%) minmax(0,1fr);column-gap:clamp(24px,5vw,100px);isolation:isolate}
 #amll-view .amslp-cover-frame{position:relative;width:min(100%,48vh);aspect-ratio:1;margin:0 0 18px;border-radius:13px}
 #amll-view .amslp-cover-frame>.amslp-cover{position:absolute;inset:0;width:100%;height:100%;margin:0}
@@ -117,6 +118,7 @@ export function mountPublicLyrics(): () => void {
   stage.append(info,area); root.append(header,stage);
   const motion=mountMotion(frameBox,header,coverURL,id=>window.amsPublicLyricsSource?.artworkForQueued?.(id)??null);
   document.body.append(root);
+  const visuals=createVisuals(root);
 
   let isOpen = false;
   let player: LyricPlayer | null = null;
@@ -149,7 +151,7 @@ export function mountPublicLyrics(): () => void {
   };
   const createPlayer = () => {
     const p = new LyricPlayer();
-    p.setEnableSpring(!reduce.matches);
+
     p.setAlignPosition(0.43);
     area.append(p.getElement());
     p.calcLayout(true, true);
@@ -201,7 +203,7 @@ export function mountPublicLyrics(): () => void {
       const next = bridge?.read() ?? null;
       const old = sample;
       sample = next;
-      motion.sync(next);
+      visuals.sync(next); motion.sync(next);
       if (!next || !bridge || !next.id) {
         if (previousID) {
           previousID = ""; lyricCount = 0; controller?.abort(); player?.setLyricLines([]);
@@ -245,12 +247,13 @@ export function mountPublicLyrics(): () => void {
     root.setAttribute("aria-hidden", "false");
     try {
       if (!player) player = createPlayer();
+      visuals.player(player);
       poll();
     } catch { setStatus("歌词渲染器未能启动"); }
   };
   const hide = () => {
     if (!isOpen) return;
-    isOpen = false; still.clear(); motion.sleep();
+    isOpen = false; visuals.close(); still.clear(); motion.sleep();
     root.setAttribute("aria-hidden", "true");
     controller?.abort(); controller = null; waiting = false;
     stopPoll();
@@ -271,7 +274,7 @@ export function mountPublicLyrics(): () => void {
     if (document.hidden) {stopPoll();motion.sleep()}
     else if (isOpen && !timer) poll();
   };
-  const handleMotion = () => player?.setEnableSpring(!reduce.matches);
+  const handleMotion = wakeDraw;
   close.addEventListener("click", requestClose);
   document.addEventListener("visibilitychange", handleVisibility);
   window.addEventListener(OPENED, open);
@@ -282,7 +285,7 @@ export function mountPublicLyrics(): () => void {
     hide();
     window.clearTimeout(unload);
     player?.dispose(); player = null;
-    motion.dispose(); root.remove(); style.remove();
+    visuals.dispose(); motion.dispose(); root.remove(); style.remove();
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener(OPENED, open);
     window.removeEventListener(CLOSED, hide);

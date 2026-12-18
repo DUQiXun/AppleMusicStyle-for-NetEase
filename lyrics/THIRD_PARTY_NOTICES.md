@@ -34,3 +34,7 @@ Version, license, and verbatim license-file provenance are in `licenses/runtime-
 ## Dynamic artwork
 
 The R19 album mapping, provider, session/quality selection, palette and styles are supplied under GPL-3.0-only. The public adapter adds an opt-in metadata lookup and a restricted HTTPS loader for the project’s R19 code. The bundled [hls.js](https://github.com/video-dev/hls.js/tree/v1.6.16) light playback library is Apache-2.0; [upstream notices](licenses/hls.js-1.6.16.txt), [full Apache license](licenses/Apache-2.0-full.txt). No third-party audio, videos, albums, account tokens or remote code are redistributed.
+
+## AMLL Mesh Gradient Renderer and gl-matrix
+
+The lyric engine and mesh engine come from **different** GPLv3 upstream snapshots. The locally modified mesh renderer is from [AMLL commit 86970f78](https://github.com/amll-dev/applemusic-like-lyrics/tree/86970f78ee5fd1bcaa01e9aad45b0f9cd963746c/packages/core/src/bg-render/mesh-renderer). See [source, provenance and changes](vendor/amll-mesh/NOTICE.md) and [upstream license](vendor/amll-mesh/LICENSE). The runtime additionally bundles [gl-matrix](https://github.com/toji/gl-matrix), version 4.0.0-beta.2 ([MIT license](licenses/gl-matrix-4.0.0-beta.2.txt)).

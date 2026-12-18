@@ -29,3 +29,11 @@ npm run pack:plugin
 ## 源码白名单
 
 `README.md`、`THIRD_PARTY_NOTICES.md`、`LICENSE`、`manifest.json`、`package.json`、`package-lock.json`、`src/*.ts、src/animated-artwork/*`、`scripts/build.mjs`、`scripts/pack.py`、`fixtures/{test,motion}.mjs`、`vendor/amll-core/src/{interfaces.ts,types.d.ts,lyric-player/,utils/}`、`licenses/runtime-dependencies.json` 和 `licenses/*.txt`。不要把 node_modules、npm 缓存、测试日志、dist 或下载的出版物归档提交至源码。
+
+### 歌词背景与动效
+
+动态背景取当前已解码的静态封面，用 GPL 版 AMLL 的 WebGL 网格绘制；不会为背景另开视频。可设置流速、帧率、渲染精度、冻结，以及歌词的模糊、缩放和弹簧。同 R19 一样，“流体 / 网格 / 新流体”是同一网格引擎的兼容名称；“纯色”不创建 WebGL。窗口隐藏或歌词页关闭后不继续绘制。无 WebGL 或封面不允许跨域读取时，保留可读的静态背景，不绕过安全策略。动封场景继续由其独立图层呈现。新版点阵随机算法不是本次 GPL 源码的一部分，见 [来源与差异](vendor/amll-mesh/NOTICE.md)。
+
+这层网格可以消费同页宿主提供的真实低频值；宿主未提供时，背景按流速运动，但不伪造随音乐变化的脉冲。实际 Windows 宿主信号须单独核验。
+
+构建和模拟测试：`npm ci --ignore-scripts && npm run build`，然后 `node fixtures/visuals.mjs`。显卡测试使用真实 WebGL 画布、合成封面、无真实账户的本地页面。运行 `python3 scripts/pack.py` 同时生成运行插件和歌词适配器的可重建源码 ZIP；源码白名单见 `scripts/source-files.json`，包括本次增加的 mesh 源码、GLSL、配置模块、构建脚本和授权文件。
