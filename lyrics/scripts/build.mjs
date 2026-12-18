@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import {compile} from "sass";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const result = await build({
+  plugins:[{name:"motion-sass",setup(b){b.onLoad({filter:/\.sass$/},a=>({contents:compile(a.path,{style:"compressed"}).css,loader:"text"}))}}],
   entryPoints: ["src/index.ts"],
   bundle: true, platform: "browser", format: "iife", target: "chrome91",
   minify: true, legalComments: "eof", metafile: true, outfile: "dist/ams-lyrics.js",

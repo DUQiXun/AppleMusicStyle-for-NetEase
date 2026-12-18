@@ -4,6 +4,7 @@ export interface LyricsTrackSnapshot {
   id: string;
   title: string;
   artists: string;
+  albumId?: string; albumTitle?: string;
   cover: string;
   positionMs: number;
   durationMs: number;
@@ -16,6 +17,7 @@ export interface LyricsText {
 }
 interface PublicLyricsSource {
   read(): LyricsTrackSnapshot | null;
+  artworkForQueued(id:string): LyricsTrackSnapshot | null;
   readLyrics(id: string, signal?: AbortSignal): Promise<LyricsText | null>;
 }
 declare global {
@@ -50,20 +52,32 @@ export function installPublicLyricsBridge() {
   let outstanding: AbortController | null = null;
   const bridge: PublicLyricsSource = Object.freeze({
     read() {
-      const track = alive ? state.track : null;
-      if (!track || !/^\d{1,20}$/.test(track.id)) return null;
+      if (!alive) return null;
+      const track=state.track, owned=state.toolbarArtwork;
+      const id=owned?.id || track?.id || "";
+      if (!/^[1-9]\d{0,19}$/.test(id)) return null;
+      const attached=track?.id===id && (!track.metadataTrackId || track.metadataTrackId===id);
+      // The resource changes before stale transport metadata, or vice versa. Never resurrect the previous ID/album.
+      // When not yet bound, read only the matching queue row; neutral metadata is preferable to a flash.
+      const queued=attached ? null : bridge.artworkForQueued(id);
       return {
-        id: track.id,
-        title: track.name,
-        artists: track.artists,
-        cover: coverURL(track.cover),
-        positionMs: millis(playback.position),
-        durationMs: millis(track.durationMs),
-        paused: playback.paused,
+        id, title:attached?track.name:queued?.title??"", artists:attached?track.artists:queued?.artists??"",
+        albumId:attached?String(track.albumId??""):queued?.albumId??"", albumTitle:attached?track.albumName??"":queued?.albumTitle??"",
+        cover:coverURL(owned?.id===id?owned.url:queued?.cover??(attached?track.cover:"")),
+        positionMs:millis(playback.position), durationMs:millis(attached?track.durationMs:queued?.durationMs??0), paused:playback.paused,
       };
     },
+    artworkForQueued(id: string) {
+      if (!alive || !/^[1-9]\d{0,19}$/.test(id)) return null;
+      const row=state.queue.find(q => q.track && String(q.track.id)===id);
+      const t=row?.track;
+      if (!t || String(t.id)!==id) return null;
+      return { id, title:t.name, artists:(t.artists??[]).map(a=>a.name).filter(Boolean).join(" / "),
+        albumId:String(t.album?.id??""), albumTitle:t.album?.name??"", cover:coverURL(t.album?.picUrl??""),
+        durationMs:millis(t.duration??0), positionMs:0, paused:true };
+    },
     async readLyrics(id: string, signal?: AbortSignal) {
-      const isCurrent = () => alive && state.track?.id === id && !signal?.aborted;
+      const isCurrent = () => alive && (state.toolbarArtwork?.id || state.track?.id) === id && !signal?.aborted;
       if (!/^\d{1,20}$/.test(id) || !isCurrent()) return null;
       const cached = lastOK.get(id);
       if (cached) return { ...cached };

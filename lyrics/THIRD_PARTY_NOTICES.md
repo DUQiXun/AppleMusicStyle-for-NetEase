@@ -30,3 +30,7 @@ Version, license, and verbatim license-file provenance are in `licenses/runtime-
 | jss-plugin-vendor-prefixer | 10.10.0 | MIT | [License text](licenses/jss-plugin-vendor-prefixer-10.10.0.txt) |
 | jss-preset-default | 10.10.0 | MIT | [License text](licenses/jss-preset-default-10.10.0.txt) |
 | symbol-observable | 1.2.0 | MIT | [License text](licenses/symbol-observable-1.2.0.txt) |
+
+## Dynamic artwork
+
+The R19 album mapping, provider, session/quality selection, palette and styles are supplied under GPL-3.0-only. The public adapter adds an opt-in metadata lookup and a restricted HTTPS loader for the project’s R19 code. The bundled [hls.js](https://github.com/video-dev/hls.js/tree/v1.6.16) light playback library is Apache-2.0; [upstream notices](licenses/hls.js-1.6.16.txt), [full Apache license](licenses/Apache-2.0-full.txt). No third-party audio, videos, albums, account tokens or remote code are redistributed.

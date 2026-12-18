@@ -6,7 +6,7 @@ import zipfile
 
 base = Path(__file__).resolve().parent.parent
 items = json.loads((base / 'licenses/runtime-dependencies.json').read_text())
-runtime_files = ['manifest.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/runtime-dependencies.json']
+runtime_files = ['manifest.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/Apache-2.0-full.txt', 'licenses/runtime-dependencies.json']
 runtime_files += [f'licenses/{item["file"]}' for item in items]
 payload = {name: (base / name).read_bytes() for name in runtime_files}
 payload['ams-lyrics.js'] = (base / 'dist/ams-lyrics.js').read_bytes()

@@ -58,6 +58,7 @@ export function waitForStore(timeoutMs = 30000): Promise<any> {
 }
 
 export interface TrackView {
+	metadataTrackId?: string;
 	id: string;
 	name: string;
 	artists: string;
@@ -83,6 +84,7 @@ function trackFromState(state: NCMState | undefined): TrackView | null {
 		}));
 		return {
 			id: String(cur?.resourceId ?? t.id ?? p.resourceTrackId ?? ""),
+			metadataTrackId: String(t.id ?? p.resourceTrackId ?? ""),
 			name,
 			artists: artistList.map((a) => a.name).filter(Boolean).join(" / "),
 			artistList,

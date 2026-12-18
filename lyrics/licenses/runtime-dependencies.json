@@ -24,6 +24,14 @@
     "sha256": "a352de177b9eb37afb3c37ba05bd71fdaaa9774d6b2c0d65d08adfde29870e7a"
   },
   {
+    "name": "hls.js",
+    "version": "1.6.16",
+    "license": "Apache-2.0",
+    "file": "hls.js-1.6.16.txt",
+    "source": "npm hls.js@1.6.16 / LICENSE",
+    "sha256": "ca8773cf798c7ed997d4dd7c8e23c348699f8d5b7462636694cc14de6cda12db"
+  },
+  {
     "name": "hyphenate-style-name",
     "version": "1.1.0",
     "license": "BSD-3-Clause",

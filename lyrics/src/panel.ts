@@ -2,11 +2,16 @@
 import { LyricPlayer } from "../vendor/amll-core/src/lyric-player";
 import { parseLyrics, type LyricPayload } from "./parser";
 
+import { mountConfirmedStill } from "./animated-artwork/confirmed-still";
+import { mountMotion } from "./animated-artwork/public-controller";
+import motionStyle from "./animated-artwork/layer.sass";
+
 type Snapshot = {
+  albumId?: string; albumTitle?: string;
   id: string; title: string; artists: string; cover: string;
   positionMs: number; durationMs: number; paused: boolean;
 };
-type Bridge = { read(): Snapshot | null; readLyrics(id: string, signal?: AbortSignal): Promise<LyricPayload | null> };
+type Bridge = { artworkForQueued?(id:string): Snapshot | null; read(): Snapshot | null; readLyrics(id: string, signal?: AbortSignal): Promise<LyricPayload | null> };
 
 declare global { interface Window { amsPublicLyricsSource?: Bridge } }
 
@@ -79,7 +84,16 @@ export function mountPublicLyrics(): () => void {
   if (!document.body || document.getElementById("amll-view")) return () => {};
   const style = document.createElement("style");
   style.id = "ams-public-lyrics-style";
-  style.textContent = CSS;
+  style.textContent = CSS + motionStyle + `
+#amll-view[data-ams-public-lyrics] .amslp-stage{grid-column:1/-1;grid-row:2;min-height:0;display:grid;grid-template-columns:minmax(140px,34%) minmax(0,1fr);column-gap:clamp(24px,5vw,100px);isolation:isolate}
+#amll-view .amslp-cover-frame{position:relative;width:min(100%,48vh);aspect-ratio:1;margin:0 0 18px;border-radius:13px}
+#amll-view .amslp-cover-frame>.amslp-cover{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#amll-view .amslp-cover-frame>.amll-mix-motion,#amll-view .amslp-incoming-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit}
+#amll-view .amslp-incoming-still{z-index:2}#amll-view .amll-mix-motion{z-index:3}
+#amll-view .amslp-motion-control{position:relative;z-index:2;margin-inline-start:auto}
+#amll-view .amslp-motion-control summary{cursor:pointer;font-size:14px}#amll-view .amslp-motion-control div{position:absolute;right:0;top:100%;width:min(21rem,72vw);background:#272733;color:white;padding:12px;border-radius:12px;box-shadow:0 4px 16px #0006}#amll-view .amslp-motion-control p{margin:0 0 8px;font-size:13px}
+@media(max-width:580px){#amll-view[data-ams-public-lyrics] .amslp-stage{grid-template: auto minmax(0,1fr)/minmax(0,1fr);row-gap:8px;grid-row:2/-1}#amll-view .amslp-cover-frame{width:54px;margin:0;grid-row:span 2}}
+`;
   document.head.append(style);
   const root = make("section", "");
   root.id = "amll-view";
@@ -91,24 +105,23 @@ export function mountPublicLyrics(): () => void {
   close.type = "button";
   header.append(close);
   const info = make("div", "amslp-info");
-  const cover = make("img", "amslp-cover") as HTMLImageElement;
-  cover.alt = ""; cover.hidden = true; cover.referrerPolicy = "no-referrer"; cover.decoding = "async";
-  cover.addEventListener("error", () => { cover.hidden = true; });
   const title = make("div", "amslp-title");
   const artist = make("div", "amslp-artist");
-  info.append(cover, title, artist);
+  const frameBox=make("div","amll-cover-image amslp-cover-frame");
+  const still=mountConfirmedStill(frameBox); info.append(frameBox, title, artist);
   const area = make("div", "amslp-area");
   const status = make("div", "amslp-status", "等待播放");
   status.setAttribute("role", "status");
   area.append(status);
-  root.append(header, info, area);
+  const stage=make("div","amslp-stage lyric-player-horizonal");
+  stage.append(info,area); root.append(header,stage);
+  const motion=mountMotion(frameBox,header,coverURL,id=>window.amsPublicLyricsSource?.artworkForQueued?.(id)??null);
   document.body.append(root);
 
   let isOpen = false;
   let player: LyricPlayer | null = null;
   let sample: Snapshot | null = null;
   let previousID = "";
-  let currentCover = "";
   let lastPosition = -1;
   let tickAt = 0;
   let raf = 0;
@@ -188,10 +201,11 @@ export function mountPublicLyrics(): () => void {
       const next = bridge?.read() ?? null;
       const old = sample;
       sample = next;
+      motion.sync(next);
       if (!next || !bridge || !next.id) {
         if (previousID) {
           previousID = ""; lyricCount = 0; controller?.abort(); player?.setLyricLines([]);
-          resetRaf(); cover.removeAttribute("src"); cover.hidden = true; currentCover = "";
+          resetRaf(); still.clear();
           title.textContent = artist.textContent = "";
         }
         setStatus(bridge ? "等待播放" : "正在等待 AppleMusicShell…");
@@ -207,14 +221,8 @@ export function mountPublicLyrics(): () => void {
           title.textContent = next.title?.slice(0, 300) || "未命名歌曲";
           artist.textContent = next.artists?.slice(0, 300) || "";
         }
-        if (!old || old.cover !== next.cover) {
-          const url = coverURL(next.cover);
-          if (url !== currentCover) {
-            currentCover = url;
-            cover.hidden = !url;
-            if (url) cover.src = url;
-            else cover.removeAttribute("src");
-          }
+        if (!old || old.cover !== next.cover || old.id!==next.id) {
+          still.set(next.id,coverURL(next.cover));
         }
         if (!old || next.paused !== old.paused) {
           if (next.paused) player?.pause();
@@ -242,15 +250,15 @@ export function mountPublicLyrics(): () => void {
   };
   const hide = () => {
     if (!isOpen) return;
-    isOpen = false;
+    isOpen = false; still.clear(); motion.sleep();
     root.setAttribute("aria-hidden", "true");
     controller?.abort(); controller = null; waiting = false;
     stopPoll();
-    sample = null; previousID = ""; lastPosition = -1; currentCover = "";
+    sample = null; previousID = ""; lastPosition = -1;
     unload = window.setTimeout(() => {
       if (isOpen) return;
       player?.dispose(); player = null; lyricCount = 0;
-      cover.removeAttribute("src"); cover.hidden = true;
+      still.clear();
       title.textContent = artist.textContent = "";
     }, 470);
   };
@@ -260,7 +268,7 @@ export function mountPublicLyrics(): () => void {
     window.dispatchEvent(new Event(CLOSED));
   };
   const handleVisibility = () => {
-    if (document.hidden) stopPoll();
+    if (document.hidden) {stopPoll();motion.sleep()}
     else if (isOpen && !timer) poll();
   };
   const handleMotion = () => player?.setEnableSpring(!reduce.matches);
@@ -274,7 +282,7 @@ export function mountPublicLyrics(): () => void {
     hide();
     window.clearTimeout(unload);
     player?.dispose(); player = null;
-    root.remove(); style.remove();
+    motion.dispose(); root.remove(); style.remove();
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener(OPENED, open);
     window.removeEventListener(CLOSED, hide);
