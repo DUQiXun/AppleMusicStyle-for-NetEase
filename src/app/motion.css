@@ -1,0 +1,46 @@
+@import "./styles/playback-toolbar.css";
+
+/* Shared interaction finish. Keep geometry, blur and native playback outside transitions. */
+#amshell-root {
+  --am-motion-fast: 140ms;
+  --am-motion-control: 200ms;
+  --am-motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --ams-touch-in: 90ms;
+  --ams-touch-out: 210ms;
+  --ams-touch-ease: cubic-bezier(.22, 1, .36, 1);
+}
+#amshell-root .ams-ctl,
+#amshell-root .ams-burger,
+#amshell-root .ams-vol-icon,
+#amshell-root .am-capsule,
+#amshell-root .am-seg button {
+  transition-property: transform, opacity, color, background-color;
+  transition-duration: var(--am-motion-control), var(--am-motion-fast), var(--am-motion-fast), var(--am-motion-fast);
+  transition-timing-function: var(--am-motion-ease);
+}
+#amshell-root .ams-ctl:active:not(:disabled),
+#amshell-root .ams-burger:active:not(:disabled),
+#amshell-root .ams-vol-icon:active:not(:disabled) { transform: scale(.94); }
+#amshell-root button:disabled { cursor: default; }
+#amshell-root button:disabled:active { transform: none; }
+#amshell-root button:focus-visible,
+#amshell-root a:focus-visible,
+#amshell-root input:focus-visible,
+.am-donate-dialog button:focus-visible {
+  outline: 2px solid var(--am-accent, #fa2d48);
+  outline-offset: 3px;
+}
+#amshell-root .ams-search:focus-within {
+  box-shadow: 0 0 0 2px var(--am-accent, #fa2d48);
+}
+/* Page fades are already provided by base.scss. Do not retain full-page GPU layers. */
+#amshell-root .am-view { will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  #amshell-root button:active { transform: none !important; }
+  .am-donate-mask, .am-donate-mask * {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+#amshell-root[data-motion="reduced"] button:active { transform: none !important; }

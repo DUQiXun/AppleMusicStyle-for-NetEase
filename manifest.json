@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "name": "Apple Music 壳（整体替换）",
+  "slug": "AppleMusicShell",
+  "author": "DUQiXun",
+  "author_links": [
+    "https://github.com/DUQiXun"
+  ],
+  "description": "为 Windows 版网易云音乐提供 Apple Music 风格的第三方界面。与 Apple 或网易无官方关联。",
+  "version": "0.1.0",
+  "commit": "",
+  "branch": "",
+  "type": "extension",
+  "ncm3-compatible": true,
+  "betterncm_version": ">=1.0.0",
+  "injects": {
+    "Main": [
+      {
+        "file": "am-shell.js"
+      }
+    ]
+  }
+}

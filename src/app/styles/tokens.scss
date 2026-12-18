@@ -1,0 +1,172 @@
+// 设计令牌 v3（macOS Music.app / HIG 对齐）
+// 依据：Apple HIG — Materials（Liquid Glass 用于控件/导航浮层，标准材质用于内容层）、
+//       Color（label/secondaryLabel/tertiaryLabel/separator 语义色，深浅各一套）、
+//       Typography（macOS built-in text styles + tracking）、Dark Mode（外层 dim、内层 elevated）。
+//
+// 层级模型（解决「头重脚轻」）：
+//   · 浅色：外浅内浅 —— 侧栏/工具栏偏浅灰，内容区接近纯白（内比外微亮一档）。
+//   · 深色：外深内浅 —— 侧栏/工具栏更深，内容区更亮，卡片（elevated）再亮一档。
+// 变量名全部沿用旧版，只做取值校准 + 新增层级令牌，避免破坏其它组件引用。
+#amshell-root {
+	/* ---------- 表面 / 背景（浅色：外浅内浅，内微亮） ---------- */
+	--am-bg-window: #ffffff; // 最外层窗口底
+	--am-bg-content: #ffffff; // 内容区（内层，最亮）
+	--am-bg-sidebar: rgba(244, 244, 246, 0.62); // 侧栏外框（略灰）
+	--am-bg-toolbar: rgba(244, 244, 246, 0.62); // 工具栏外框（略灰）
+	--am-bg-elevated: #ffffff; // 卡片 / 浮层（内层抬起）
+
+	/* ---------- 文本层级（HIG label 语义色，浅色） ---------- */
+	--am-label: rgba(0, 0, 0, 0.88); // labelColor
+	--am-label-2: rgba(60, 60, 67, 0.6); // secondaryLabelColor
+	--am-label-3: rgba(60, 60, 67, 0.33); // tertiaryLabelColor
+	--am-label-4: rgba(60, 60, 67, 0.18); // quaternaryLabelColor
+
+	/* ---------- 强调色 / 选中态 ---------- */
+	--am-accent: #fa233b;
+	--am-accent-2: #fb5c74;
+	--am-accent-soft: rgba(250, 35, 59, 0.1);
+	--am-selected-pill: rgba(0, 0, 0, 0.075);
+	--am-hover: rgba(0, 0, 0, 0.045);
+
+	/* ---------- 分隔线 / 控件填充（HIG separator + fill 层级，浅色） ---------- */
+	--am-sep: rgba(60, 60, 67, 0.1); // separatorColor
+	--am-fill-1: rgba(120, 120, 128, 0.12); // 最轻填充（滑轨/容器）
+	--am-fill-2: rgba(120, 120, 128, 0.2); // 中等填充（开关关闭态）
+	--am-fill-3: rgba(120, 120, 128, 0.28); // 较重填充
+	--am-control-bg: rgba(255, 255, 255, 0.9); // 浮起控件底色（选中段）
+	--am-switch-on: var(--am-accent); // 开关打开 = 强调色（Music 红）
+	--am-switch-off: var(--am-fill-2);
+
+	/* ---------- LCD / 播放控件 ---------- */
+	--am-lcd-bg: rgba(0, 0, 0, 0.055);
+	--am-lcd-w: 400px;
+
+	/* ---------- 圆角 / 尺寸 / 间距 ---------- */
+	--am-card-radius: 14px; // Tahoe concentric 卡片圆角
+	--am-radius-settings: 10px; // 设置分组卡片（macOS 系统设置观感）
+	--am-radius-control: 7px; // 分段控件容器
+	--am-radius-seg: 8px;
+	--am-radius-seg-inner: 6px;
+	--am-pill-radius: 999px;
+	--am-row-h: 30px;
+	--am-sidebar-w: 232px;
+	--am-toolbar-h: 52px;
+	--am-space-1: 4px;
+	--am-space-2: 8px;
+	--am-space-3: 12px;
+	--am-space-4: 16px;
+	--am-space-5: 20px;
+	--am-space-6: 28px;
+
+	/* ---------- 字体层级（macOS built-in text styles，size / line-height / tracking） ---------- */
+	--am-font: -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI",
+		"PingFang SC", "Microsoft YaHei UI", sans-serif;
+	--am-fs-large-title: 26px;
+	--am-lh-large-title: 32px;
+	--am-track-large-title: 0.22px;
+	--am-fs-title-1: 22px;
+	--am-lh-title-1: 26px;
+	--am-track-title-1: -0.26px;
+	--am-fs-title-2: 17px;
+	--am-lh-title-2: 22px;
+	--am-track-title-2: -0.43px;
+	--am-fs-title-3: 15px;
+	--am-lh-title-3: 20px;
+	--am-track-title-3: -0.23px;
+	--am-fs-headline: 13px;
+	--am-lh-headline: 16px;
+	--am-fs-body: 13px;
+	--am-lh-body: 16px;
+	--am-track-body: -0.08px;
+	--am-fs-callout: 12px;
+	--am-lh-callout: 15px;
+	--am-fs-subheadline: 11px;
+	--am-lh-subheadline: 14px;
+	--am-track-subheadline: 0.06px;
+	--am-fs-footnote: 10px;
+	--am-lh-footnote: 13px;
+	--am-fw-regular: 400;
+	--am-fw-medium: 500;
+	--am-fw-semibold: 600;
+	--am-fw-bold: 700;
+
+	/* ---------- 材质（标准材质 / Liquid Glass 参数） ---------- */
+	--am-blur: blur(40px) saturate(1.9);
+	--am-glass-blur: 20px; // Glass.vue 读取
+	--am-glass-sat: 180%; // Glass.vue 读取（Apple 官网材质值）
+	--am-glass-alpha: 0.5; // 设置页「毛玻璃强度」实时写这个变量
+	--am-glass-tint: rgba(244, 245, 247, var(--am-glass-alpha)); // 浅色玻璃偏灰，避免侧栏比内容更亮
+	--am-content-tint: rgba(255, 255, 255, 0.88); // 内容区默认（theme.ts 会按主题改写）
+	--am-glass-line: rgba(0, 0, 0, 0.06);
+	--am-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+	--am-nav-fade: rgba(248, 248, 250, 0.95); // 侧栏滚动渐隐（浅）
+
+	/* ---------- 圆形按钮（灰阶填充 + 深色 glyph） ---------- */
+	--am-playbtn-bg: #e5e5ea;
+	--am-playbtn-glyph: #1d1d1f;
+	--am-playbtn-bg-hover: #d6d6db;
+	--am-shufflebtn-bg: #e5e5ea;
+	--am-shufflebtn-glyph: #1d1d1f;
+	--am-shufflebtn-bg-hover: #d6d6db;
+
+	/* ---------- 动效 / 阴影 ---------- */
+	--am-ease-page: cubic-bezier(0.32, 0.72, 0, 1);
+	--am-ease-hover: cubic-bezier(0.25, 0.1, 0.25, 1);
+	--am-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.1);
+	--am-shadow-lcd: 0 2px 8px rgba(0, 0, 0, 0.08);
+	--am-skel: rgba(0, 0, 0, 0.06);
+	--am-focus-ring: 0 0 0 3px rgba(250, 35, 59, 0.35);
+
+	background: var(--am-bg-content);
+	color: var(--am-label);
+	font-family: var(--am-font);
+	font-size: var(--am-fs-body);
+	line-height: var(--am-lh-body);
+	letter-spacing: var(--am-track-body);
+
+	/* ================= 深色（外深内浅） ================= */
+	&[data-theme="dark"] {
+		--am-bg-window: #131315; // 最外层最深
+		--am-bg-content: #1e1e21; // 内容区（内层，更亮）
+		--am-bg-sidebar: rgba(18, 18, 20, 0.62); // 侧栏外框（更深）
+		--am-bg-toolbar: rgba(18, 18, 20, 0.62);
+		--am-bg-elevated: #2b2b2f; // 卡片 / 浮层（再亮一档）
+
+		--am-label: rgba(255, 255, 255, 0.92);
+		--am-label-2: rgba(235, 235, 245, 0.6);
+		--am-label-3: rgba(235, 235, 245, 0.38);
+		--am-label-4: rgba(235, 235, 245, 0.2);
+
+		--am-accent-soft: rgba(250, 35, 59, 0.18);
+		--am-selected-pill: rgba(255, 255, 255, 0.11);
+		--am-hover: rgba(255, 255, 255, 0.06);
+
+		--am-sep: rgba(255, 255, 255, 0.12);
+		--am-fill-1: rgba(120, 120, 128, 0.24);
+		--am-fill-2: rgba(120, 120, 128, 0.32);
+		--am-fill-3: rgba(120, 120, 128, 0.4);
+		--am-control-bg: rgba(40, 40, 44, 0.9);
+		--am-switch-off: rgba(120, 120, 128, 0.32);
+
+		--am-lcd-bg: rgba(255, 255, 255, 0.075);
+		--am-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.55);
+		--am-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+		--am-glass-alpha: 0.45;
+		--am-glass-tint: rgba(16, 17, 18, var(--am-glass-alpha)); // 深色玻璃压得更深
+		--am-content-tint: rgba(18, 18, 20, 0.87);
+		--am-glass-line: rgba(255, 255, 255, 0.07);
+		--am-nav-fade: rgba(16, 16, 18, 0.95);
+
+		// Apple Music 深色：白色实心圆 + 黑三角（高对比）
+		--am-playbtn-bg: #ffffff;
+		--am-playbtn-glyph: #1c1c1e;
+		--am-playbtn-bg-hover: #e8e8ea;
+		--am-shufflebtn-bg: rgba(255, 255, 255, 0.22);
+		--am-shufflebtn-glyph: #ffffff;
+		--am-shufflebtn-bg-hover: rgba(255, 255, 255, 0.3);
+
+		--am-skel: rgba(255, 255, 255, 0.08);
+		--am-focus-ring: 0 0 0 3px rgba(250, 35, 59, 0.5);
+	}
+}

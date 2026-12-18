@@ -1,0 +1,73 @@
+/* Rail surfaces reuse the same confirmed artwork palette as the content area.
+   One theme-aware RGB is published for both the sidebar and toolbar, with
+   classic comma rgba()/var() syntax for Chrome 91 and older CEF builds. */
+#amshell-root {
+  --am-rail-neutral-light-r: 244;
+  --am-rail-neutral-light-g: 246;
+  --am-rail-neutral-light-b: 249;
+  --am-rail-neutral-dark-r: 34;
+  --am-rail-neutral-dark-g: 38;
+  --am-rail-neutral-dark-b: 46;
+  --am-rail-r: var(--am-rail-neutral-light-r);
+  --am-rail-g: var(--am-rail-neutral-light-g);
+  --am-rail-b: var(--am-rail-neutral-light-b);
+  /* Stronger glass keeps more of the rail tint; lower values reveal the blurred content. */
+  --am-rail-alpha: calc(.72 + var(--am-glass-alpha, .5) * .20);
+}
+#amshell-root[data-theme=dark] {
+  --am-rail-r: var(--am-rail-neutral-dark-r);
+  --am-rail-g: var(--am-rail-neutral-dark-g);
+  --am-rail-b: var(--am-rail-neutral-dark-b);
+  --am-rail-alpha: calc(.66 + var(--am-glass-alpha, .45) * .22);
+}
+/* Confirmed artwork + content tint on: both rails share the exact same RGB and alpha. */
+#amshell-root[data-art-tint=ready][data-content-tint=on][data-theme=light] {
+  --am-rail-r: var(--am-rail-art-light-r, 244);
+  --am-rail-g: var(--am-rail-art-light-g, 246);
+  --am-rail-b: var(--am-rail-art-light-b, 249);
+}
+#amshell-root[data-art-tint=ready][data-content-tint=on][data-theme=dark] {
+  --am-rail-r: var(--am-rail-art-dark-r, 34);
+  --am-rail-g: var(--am-rail-art-dark-g, 38);
+  --am-rail-b: var(--am-rail-art-dark-b, 46);
+}
+/* Keep the two rails clean at their shared seam; geometry, hairlines, hit areas
+   and every other glass surface remain untouched. */
+#amshell-root :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+  background-image: none;
+  box-shadow: none;
+}
+#amshell-root[data-perf=high] :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint::after {
+  display: none;
+}
+#amshell-root:not([data-transparency=reduced]):not([data-perf=low]) :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+  background-color: rgba(var(--am-rail-r), var(--am-rail-g), var(--am-rail-b), var(--am-rail-alpha));
+}
+#amshell-root[data-window-active="1"]:not([data-transparency=reduced]):not([data-perf=low]) .ams-sidebar.am-glass.panel {
+  -webkit-backdrop-filter: blur(var(--am-glass-blur, 20px)) saturate(112%);
+  backdrop-filter: blur(var(--am-glass-blur, 20px)) saturate(112%);
+}
+#amshell-root[data-window-active="1"]:not([data-transparency=reduced]):not([data-perf=low]) .ams-toolbar.am-glass.bar {
+  -webkit-backdrop-filter: blur(var(--toolbar-blur, 13px)) saturate(112%);
+  backdrop-filter: blur(var(--toolbar-blur, 13px)) saturate(112%);
+}
+#amshell-root[data-motion=full]:not([data-theme-paint]):not([data-perf=low]):not([data-transparency=reduced]) :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+  transition: background-color 420ms cubic-bezier(.22, .76, .24, 1);
+}
+#amshell-root[data-theme-paint] :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint,
+#amshell-root[data-perf=low] :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint,
+#amshell-root[data-transparency=reduced] :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint,
+#amshell-root[data-motion=reduced] :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+  transition: none !important;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  #amshell-root :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+    background-color: var(--am-glass-tint) !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #amshell-root :is(.ams-sidebar.am-glass, .ams-toolbar.am-glass) > .am-glass-tint {
+    transition: none !important;
+  }
+}

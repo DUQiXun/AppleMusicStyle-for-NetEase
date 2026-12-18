@@ -1,0 +1,170 @@
+#amshell-root .ams-toolbar.am-glass {
+  --toolbar-inset: 14px;
+  padding-inline: var(--toolbar-inset);
+  border-bottom-color: var(--am-glass-line);
+  -webkit-backdrop-filter: saturate(125%) blur(var(--toolbar-blur, 13px));
+  backdrop-filter: saturate(125%) blur(var(--toolbar-blur, 13px));
+}
+
+#amshell-root .ams-toolbar > .am-glass-tint {
+  background: linear-gradient(180deg, var(--am-hover), transparent 78%), var(--am-glass-tint);
+  box-shadow: var(--am-glass-highlight);
+}
+
+#amshell-root .ams-toolbar > .am-glass-content {
+  gap: 10px;
+}
+
+#amshell-root .ams-toolbar .ams-tb-left,
+#amshell-root .ams-toolbar .ams-tb-right {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+#amshell-root .ams-toolbar .ams-tb-sep {
+  height: 15px;
+  margin-inline: 3px;
+  background: var(--am-glass-line);
+}
+
+#amshell-root .ams-toolbar .ams-ctl {
+  width: 28px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+#amshell-root .ams-toolbar .ams-ctl.play {
+  width: 34px;
+  color: var(--am-label);
+}
+
+#amshell-root .ams-toolbar .ams-ctl.small:not(.active) svg {
+  color: var(--am-label-2);
+}
+
+#amshell-root .ams-toolbar .ams-ctl.small:hover svg,
+#amshell-root .ams-toolbar .ams-ctl.active svg {
+  color: var(--am-label);
+}
+
+#amshell-root .ams-toolbar .ams-ctl.active {
+  background: var(--am-selected-pill);
+  box-shadow: inset 0 0 0 1px var(--am-glass-line);
+}
+
+#amshell-root .ams-toolbar .ams-time {
+  min-width: 5ch;
+  margin-inline-end: 3px;
+  color: var(--am-label-2);
+}
+
+#amshell-root .ams-toolbar .ams-lcd {
+  min-width: 0;
+  height: 41px;
+  margin: 0;
+  padding: 0 8px 3px;
+  gap: 9px;
+  border-radius: 10px;
+  background: linear-gradient(175deg, var(--am-hover), transparent 58%), var(--am-lcd-bg);
+  box-shadow: inset 0 0 0 1px var(--am-glass-line), 0 2px 5px rgba(0, 0, 0, 0.09);
+}
+
+#amshell-root .ams-toolbar .ams-lcd:hover:not(.empty) {
+  background-color: var(--am-hover);
+}
+
+#amshell-root .ams-toolbar .ams-lcd-art .front {
+  animation-duration: 260ms;
+}
+
+#amshell-root .ams-toolbar .ams-lcd-meta {
+  animation-duration: 250ms;
+}
+
+#amshell-root .ams-toolbar .ams-lcd-title {
+  line-height: 16px;
+  letter-spacing: -0.015em;
+}
+
+#amshell-root .ams-toolbar .ams-lcd-sub {
+  line-height: 14px;
+}
+
+#amshell-root .ams-toolbar .ams-lcd-progress {
+  height: 2px;
+  background: var(--am-glass-line);
+  will-change: auto;
+}
+
+#amshell-root .ams-toolbar .ams-lcd-progress::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 0;
+}
+
+#amshell-root .ams-toolbar .ams-vol {
+  gap: 4px;
+  margin-inline-end: 4px;
+}
+
+#amshell-root .ams-toolbar .ams-vol-bar {
+  width: clamp(38px, 5.4vw, 70px);
+  height: 4px;
+}
+
+#amshell-root .ams-toolbar .ams-vol-bar,
+#amshell-root .ams-toolbar .ams-vol-fill {
+  will-change: auto;
+}
+
+@media (max-width: 1100px) {
+  #amshell-root .ams-toolbar.am-glass { --toolbar-inset: 10px; }
+  #amshell-root .ams-toolbar > .am-glass-content { gap: 7px; }
+  #amshell-root .ams-toolbar .ams-tb-left,
+  #amshell-root .ams-toolbar .ams-tb-right { gap: 2px; }
+  #amshell-root .ams-toolbar .ams-ctl { width: 25px; }
+  #amshell-root .ams-toolbar .ams-ctl.play { width: 30px; }
+  #amshell-root .ams-toolbar .ams-vol-bar { width: 38px; }
+}
+
+@media (max-width: 1000px) {
+  #amshell-root .ams-toolbar .ams-lcd-quality { display: none; }
+  #amshell-root .ams-toolbar .ams-lcd { gap: 6px; }
+}
+
+@media (max-width: 900px) {
+  #amshell-root .ams-toolbar.am-glass { --toolbar-inset: 8px; }
+  #amshell-root .ams-toolbar > .am-glass-content { gap: 5px; }
+  #amshell-root .ams-toolbar .ams-ctl { width: 23px; }
+  #amshell-root .ams-toolbar .ams-ctl.play { width: 26px; }
+  #amshell-root .ams-toolbar .ams-vol-bar { width: 28px; }
+}
+
+@media (max-width: 880px) {
+  #amshell-root .ams-toolbar .ams-lcd-like { display: none; }
+}
+
+#amshell-root[data-window-active="0"] .ams-toolbar.am-glass {
+  -webkit-backdrop-filter: blur(var(--toolbar-blur, 13px));
+  backdrop-filter: blur(var(--toolbar-blur, 13px));
+}
+
+#amshell-root[data-perf="mid"] .ams-toolbar { --toolbar-blur: 9px; }
+#amshell-root[data-perf="low"] .ams-toolbar.am-glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#amshell-root[data-motion="reduced"] .ams-toolbar .ams-lcd:active,
+#amshell-root[data-motion="reduced"] .ams-toolbar .ams-lcd:hover .ams-lcd-progress,
+#amshell-root[data-motion="reduced"] .ams-toolbar .ams-vol:hover .ams-vol-bar {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #amshell-root .ams-toolbar .ams-lcd:active,
+  #amshell-root .ams-toolbar .ams-lcd:hover .ams-lcd-progress,
+  #amshell-root .ams-toolbar .ams-vol:hover .ams-vol-bar {
+    transform: none;
+  }
+}

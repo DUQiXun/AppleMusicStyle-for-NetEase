@@ -1,0 +1,649 @@
+// 壳基础样式 + 降级屏（#amshell-fatal 挂在 body 下，独立于主题作用域）
+#amshell-root {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	display: flex;
+	overflow: hidden;
+	user-select: none;
+	-webkit-font-smoothing: antialiased;
+
+	&[data-error="1"]::before {
+		content: "界面出现异常，如持续可点击侧栏设置中的「恢复原生界面」";
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 999;
+		background: #ffd60a;
+		color: #000;
+		font-size: 12px;
+		padding: 4px 12px;
+	}
+
+	// AMLL 全屏歌词页打开时让位（ARCHITECTURE §7）
+	// 用 display:none 而不是 visibility:hidden：壳里的玻璃层是 blur+scale 的
+	// 大图层，visibility:hidden 仍留在合成器里，与歌词页的全屏 Pixi 画布 +
+	// backdrop-filter 叠加会把 GPU 打满（实测整页卡死、主线程被阻塞）。
+	// display:none 直接让这些图层退出合成与布局，代价只是关闭歌词页时一次重排。
+	//
+	// 但**不能**再对整个 root 用 display:none：窗口控制条（最小化/最大化/关闭）
+	// 原来长在 Toolbar 里，跟着一起消失，用户在歌词页里根本点不到按钮
+	// （原生标题栏也被歌词页盖住）。现在只隐藏"壳的画面"，控制条那一层留着。
+	// 【BUGS A2/A3】歌词页滑入/滑出期间：壳保持正常层级(2147483000)、内容可见、
+	// 底色不透明；AMLL(2147483600) 盖在壳内容之上滑动 —— 用户看到的是「歌词页
+	// 从壳上面滑上来/滑下去」，中间任何时候都不会露出原生网易云。
+	//
+	// 完全盖住之后（ams-lyric-covered）才把壳抬到 AMLL 之上并透明化，
+	// 只保留窗口控制条；壳内容 display:none 省 GPU。
+	body.ams-lyric-covered & {
+		z-index: 2147483700;
+		pointer-events: none;
+		background: transparent;
+
+		> .ams-shell > *:not(.ams-winchrome):not(.ams-queue):not(.ams-rz) {
+			display: none;
+		}
+
+		.ams-winchrome, .ams-rz {
+			pointer-events: auto;
+		}
+	}
+
+	// 从歌词页退回时：壳内容已经在下滑过程中直接露出来了，不需要额外的淡入动画。
+	// （旧实现挂 ams-shell-fade-in，会在 class 移除的瞬间把壳从 opacity:0 重放一遍，
+	//  叠加下滑会闪一下 —— 已删除。）
+
+	* {
+		box-sizing: border-box;
+	}
+
+	input {
+		font-family: inherit;
+	}
+
+	img {
+		-webkit-user-drag: none;
+	}
+
+	// 文本选中：用强调色的低透明填充，贴近 macOS 的 selection 观感
+	::selection {
+		background: var(--am-accent-soft);
+	}
+
+	// 键盘焦点环（HIG Accessibility）：只在键盘导航时出现，不干扰鼠标操作
+	:focus-visible {
+		outline: 2px solid var(--am-accent);
+		outline-offset: 2px;
+	}
+
+	// 细滚动条：默认半透明，悬停加深（macOS overlay scrollbar 观感）
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	::-webkit-scrollbar-thumb {
+		background: var(--am-label-3);
+		border-radius: 4px;
+		border: 2px solid transparent;
+		background-clip: content-box;
+		&:hover {
+			background: var(--am-label-2);
+			background-clip: content-box;
+		}
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+}
+
+// 【BUGS B12 / macOS 窗口三态】窗口失焦时去掉 vibrancy。
+// 官方："inactive windows don't use vibrancy ... which makes them appear subdued"。
+// 实现：失焦时把玻璃饱和度降到 100%、亮度略降，控件文字降一档。
+#amshell-root[data-window-active="0"] {
+	--am-glass-sat: 100%;
+	--am-label: rgba(255, 255, 255, 0.72);
+	--am-label-2: rgba(235, 235, 245, 0.45);
+	--am-label-3: rgba(235, 235, 245, 0.28);
+
+	.am-glass.panel,
+	.am-glass.bar {
+		-webkit-backdrop-filter: saturate(100%) blur(var(--am-glass-blur, 20px));
+		backdrop-filter: saturate(100%) blur(var(--am-glass-blur, 20px));
+	}
+}
+#amshell-root[data-theme="light"][data-window-active="0"] {
+	--am-label: rgba(0, 0, 0, 0.7);
+	--am-label-2: rgba(60, 60, 67, 0.45);
+	--am-label-3: rgba(60, 60, 67, 0.26);
+}
+
+// 从歌词页退回时壳的淡入（display:none → block 会重新触发动画）
+@keyframes ams-shell-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+// 【BUGS A7】原生界面被壳盖住后仍在跑自己的 CSS 动画/过渡。
+// data-ams-hidden 之前是个死属性（全项目没有选择器命中它）。
+// 这里把原生层的 animation/transition 全停 —— 原生界面本来就看不清，
+// 按钮 el.click() 也不依赖动画。实测省 ~12 个主线程百分点。
+#root[data-ams-hidden] *,
+#root[data-ams-hidden] *::before,
+#root[data-ams-hidden] *::after {
+	animation: none !important;
+	transition: none !important;
+}
+
+// 【修正】歌词页关着时**不能**用 display:none。
+// 原因：AMLL 的流体背景是 WebGL/Pixi 画布，初始化时如果容器是 display:none，
+// 拿到的是 0×0 尺寸 → 上下文建废、背景消失，重新显示时又反复 resize → 一直闪。
+// 同理，歌词行也是在 display:none 下量尺寸，全部量成 0 → 所有行叠在一起。
+// 改成 visibility:hidden：保留布局与 WebGL 上下文，只是不绘制/不接收事件。
+// （它本来就在 top:100vh 屏幕外，看不到。）
+body:not(.amll-lyric-page-open):not(.ams-lyric-sliding):not(.ams-lyric-covered) #amll-view {
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+// 设置页「减少动画」：根节点打 data-motion="reduced" 后，
+// 全壳的动画与过渡压到 0.001ms（不是 0 —— 0 会让 transitionend 事件不触发，
+// 有些依赖过渡结束的逻辑会卡住）。
+#amshell-root[data-motion="reduced"] {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.001ms !important;
+		transition-delay: 0ms !important;
+	}
+}
+
+// AMLL 歌词页 z-index 只有 998，远低于壳的 2147483000。
+// 滑动期间（ams-lyric-sliding）和完全盖住时（ams-lyric-covered）都要抬到壳之上。
+body.amll-lyric-page-open #amll-view,
+body.ams-lyric-sliding #amll-view,
+body.ams-lyric-covered #amll-view {
+	z-index: 2147483600 !important;
+}
+
+// The player enters above the shell on a short lift and fade. The reverse CSS
+// transition starts at the current opacity and transform when the user changes direction.
+#amll-view {
+	top: 0 !important;
+	border-radius: 0 !important;
+	opacity: 0;
+	transform: translateY(clamp(16px, 3.2vh, 30px));
+	transition:
+		transform 300ms cubic-bezier(0.45, 0, 0.42, 1),
+		opacity 240ms cubic-bezier(0.32, 0, 0.56, 1) !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+body.ams-lyric-sliding #amll-view {
+	will-change: opacity, transform;
+}
+body:not(.amll-lyric-page-open).ams-lyric-sliding #amll-view {
+	pointer-events: none;
+}
+body.amll-lyric-page-open #amll-view {
+	opacity: 1;
+	transform: translateY(0);
+	transition:
+		transform 430ms cubic-bezier(0.19, 0.78, 0.23, 1),
+		opacity 310ms cubic-bezier(0.24, 0.56, 0.3, 1) !important;
+}
+body.ams-lyric-warmup:not(.ams-lyric-sliding):not(.amll-lyric-page-open) #amll-view {
+	visibility: visible !important;
+	pointer-events: none !important;
+	transform: none;
+	transition: none !important;
+}
+
+body.ams-lyric-reduced #amll-view {
+	transform: none;
+	transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	body #amll-view,
+	body.amll-lyric-page-open #amll-view {
+		transform: none !important;
+		transition: none !important;
+	}
+}
+
+// 【BUGS B7】AMLL 的弹出菜单（三个点 / 子菜单）是直接挂在 <body> 上的，
+// z-index 只有 2000。我们把 #amll-view 抬到了 2147483600，
+// 结果菜单被歌词页整个盖住 —— 表现为“三个点怎么点都没反应”。
+// 把菜单抬到歌词页之上（但仍低于窗口控制条）。
+body.amll-lyric-page-open .amll-menu-wrapper,
+body.ams-lyric-sliding .amll-menu-wrapper,
+body.ams-lyric-covered .amll-menu-wrapper {
+	z-index: 2147483650 !important;
+}
+
+// 【BUGS B3 修正】歌词页底部控件的按压反馈。
+// Apple HIG（Buttons / Toolbars）：图标按钮的按下状态要“容易察觉但不分散注意力”。
+// macOS 上的做法是**变暗**，不是缩放 —— 上一版 scale(0.9) + 回弹曲线反馈过大，用户明确反对。
+// 这里只留 opacity，不动 transform，也不会因为 backdrop 祖先把动画拖到主线程。
+body.amll-lyric-page-open .am-music-track-btn,
+body.ams-lyric-sliding .am-music-track-btn,
+body.ams-lyric-covered .am-music-track-btn,
+body.amll-lyric-page-open .am-music-play,
+body.ams-lyric-sliding .am-music-play,
+body.ams-lyric-covered .am-music-play,
+body.amll-lyric-page-open .am-music-track-prev,
+body.ams-lyric-sliding .am-music-track-prev,
+body.ams-lyric-covered .am-music-track-prev,
+body.amll-lyric-page-open .am-music-track-next,
+body.ams-lyric-sliding .am-music-track-next,
+body.ams-lyric-covered .am-music-track-next,
+body.amll-lyric-page-open .am-music-main-menu,
+body.ams-lyric-sliding .am-music-main-menu,
+body.ams-lyric-covered .am-music-main-menu {
+	transition: opacity 110ms ease-out;
+	&:hover {
+		opacity: 0.86;
+	}
+	&:active {
+		opacity: 0.55;
+	}
+}
+
+// 歌词页右上角那个播放列表按钮（AMLL 自带的 .amll-play-queue-btn）不要了：
+// 用户明确要求"歌词页不要这个东西"。它原本还和常驻的窗口控制条打架。
+// 用 display:none 直接干掉；队列改从壳的工具栏进入（Apple Music 的队列是右侧滑出面板）。
+body.amll-lyric-page-open .amll-play-queue-btn {
+	display: none !important;
+}
+
+// Let lyric-page window controls sit directly on the artwork atmosphere.
+// Each button keeps its own hover/press/focus feedback; only forced-colors
+// mode gives the shared container a system-high-contrast backing.
+body:is(.amll-lyric-page-open, .ams-lyric-sliding, .ams-lyric-covered) #amshell-root .ams-winchrome .ams-winctl {
+	position: relative;
+
+	.wc {
+		position: relative;
+		border-radius: 0;
+		color: var(--am-lyric-chrome-ink, #f6f8fc);
+
+		&::before {
+			content: "";
+			position: absolute;
+			inset: 8px 1px;
+			border-radius: 7px;
+			pointer-events: none;
+			transition: background-color 140ms var(--am-motion-ease);
+		}
+		&:first-child::before { inset-inline-start: 4px; border-radius: 11px 7px 7px 11px; }
+		&:last-child::before { inset-inline-end: 4px; border-radius: 7px 11px 11px 7px; }
+		&:is(:hover, :active) { background: transparent; }
+		&:hover::before { background-color: var(--am-lyric-chrome-hover, rgba(237, 245, 255, .09)); }
+		&:active::before { background-color: var(--am-lyric-chrome-press, rgba(237, 245, 255, .12)); }
+
+		&.close:is(:hover, :active) { color: #fff; }
+		&.close:hover::before { background-color: #be3044; transition: none; }
+		&.close:active::before { background-color: #a82537; }
+		&:focus-visible { outline: none; }
+		&:focus-visible::before { box-shadow: inset 0 0 0 2px currentColor; }
+		> svg { position: relative; color: inherit; }
+	}
+}
+
+body.ams-lyric-reduced #amshell-root .ams-winchrome .ams-winctl .wc::before {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:is(.amll-lyric-page-open, .ams-lyric-sliding, .ams-lyric-covered) #amshell-root .ams-winchrome .ams-winctl .wc::before {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	body:is(.amll-lyric-page-open, .ams-lyric-sliding, .ams-lyric-covered) #amshell-root .ams-winchrome .ams-winctl {
+		&::before {
+			content: "";
+			position: absolute;
+			inset: 8px 4px;
+			border-radius: 11px;
+			background: Canvas;
+			box-shadow: none;
+			border: 1px solid CanvasText;
+			pointer-events: none;
+		}
+		.wc { color: ButtonText; }
+		.wc:is(:hover, :active), .wc.close:is(:hover, :active) { color: HighlightText; }
+		.wc:is(:hover, :active)::before,
+		.wc.close:is(:hover, :active)::before { background-color: Highlight; }
+		.wc:focus-visible::before { border: 2px solid currentColor; box-shadow: none; }
+	}
+}
+
+// 页面切换：真·交叉淡化（crossfade）。
+//
+// 【BUGS B9】旧实现是「旧页全程 opacity:1，到 220ms 突然摘掉」——
+// 新页淡入盖在完全不透明的旧页上，中途是「两张页面各占一半」的重影，
+// 结尾旧页还会硬消失（pop）。观感就是用户说的「叠化非常奇怪」。
+//
+// 现在改成真正的互补交叉：旧页 1→0、新页 0→1，同曲线同时长，
+// 合成亮度恒定 = a·新 + (1-a)·旧，没有结尾 pop。
+// 时长压到 180ms：Apple 侧栏切页是高频操作，短促才不拖沓。
+.am-page-enter-active {
+	transition: opacity 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.am-page-enter-from {
+	opacity: 0;
+}
+.am-page-leave-active {
+	pointer-events: none;
+	// 与 enter 完全对齐：两边都在 180ms 内走完，旧页自然退到 0
+	transition: opacity 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.am-page-leave-to {
+	opacity: 0;
+}
+
+// 统一 popover/弹层动画（所有弹出类 UI 共用，禁生硬弹出）
+// Apple popover 手感：轻微回弹（transform 带 overshoot），透明度单独线性收敛
+.am-pop-enter-active {
+	transition:
+		transform 340ms cubic-bezier(0.34, 1.28, 0.64, 1),
+		opacity 180ms ease-out;
+}
+.am-pop-leave-active {
+	transition:
+		transform 160ms cubic-bezier(0.32, 0.72, 0, 1),
+		opacity 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.am-pop-enter-from,
+.am-pop-leave-to {
+	opacity: 0;
+	transform: translateY(-6px) scale(0.9);
+}
+
+// 视图公共样式（各页面 scoped 之外的共享类）
+#amshell-root {
+	.am-view {
+		// 页面入场只做 opacity，不位移；不要给 router-view 套 transition（keep-alive
+		// 淘汰会打断 leave，留下 opacity:0 的幽灵节点导致黑屏）。
+		animation: am-page-in 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+		padding-top: 18px;
+		will-change: opacity;
+	}
+	@keyframes am-page-in {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+	.am-view-head h1 {
+		font-size: 34px;
+		font-weight: 800;
+		letter-spacing: -0.3px;
+		margin: 6px 0 10px;
+	}
+	.am-row-title {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 17px; // spec 三：区块标题=headline 17 semibold
+		font-weight: 600;
+		margin: 0 0 12px;
+	}
+	.am-section {
+		margin: 28px 0;
+	}
+	.am-loading {
+		color: var(--am-label-3);
+		padding: 40px 0;
+		text-align: center;
+	}
+	.am-retry {
+		color: var(--am-accent);
+		font-weight: 600;
+		margin-left: 8px;
+	}
+	// 胶囊主按钮（Tahoe：按钮胶囊化）
+	.am-capsule {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 30px;
+		padding: 0 16px;
+		border-radius: var(--am-pill-radius);
+		background: var(--am-accent);
+		color: #fff;
+		font-size: 13px;
+		font-weight: 600;
+		transition: transform 120ms var(--am-ease-hover), filter 150ms;
+		&:hover { filter: brightness(1.08); }
+		&:active { transform: scale(0.96); }
+	}
+	// 彩色渐变封面占位（无封面资源时，Tahoe 渐变卡风格；hue 由调用方传 --pl-hue）
+	.am-cover-fallback {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: linear-gradient(
+			135deg,
+			hsl(var(--pl-hue, 350), 72%, 58%),
+			hsl(calc(var(--pl-hue, 350) + 42), 70%, 46%)
+		);
+		color: rgba(255, 255, 255, 0.92);
+		font-weight: 800;
+	}
+	// am-view-in 关键帧已删除：切页动效统一走 .am-page-* 的交叉淡化（无位移）。
+}
+
+// 按钮重置：必须是顶层 .ams-shell 前缀（不能嵌在 #amshell-root 里——ID 前缀会让
+// 特异性 (1,1,1) 压过一切组件类选择器 (0,3,0)，fab/胶囊/选中胶囊背景全部透明）
+.ams-shell button {
+	font-family: inherit;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	padding: 0;
+}
+
+// 降级屏（body 直挂）
+#amshell-fatal {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.35);
+	font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei UI",
+		sans-serif;
+
+	.ams-fatal-card {
+		background: #fff;
+		border-radius: 12px;
+		padding: 24px 28px;
+		max-width: 420px;
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+	}
+	.ams-fatal-title {
+		font-size: 15px;
+		font-weight: 600;
+		margin-bottom: 8px;
+		color: #1d1d1f;
+	}
+	.ams-fatal-msg {
+		font-size: 13px;
+		color: #6e6e73;
+		margin-bottom: 16px;
+	}
+	.ams-fatal-btn {
+		background: #fa233b;
+		color: #fff;
+		border-radius: 6px;
+		padding: 6px 14px;
+		font-size: 13px;
+		font-weight: 500;
+	}
+}
+
+// AMLL 歌词页自身的兜底底色。
+// 它的背景是 WebGL 渲染的专辑渐变（.amll-background-render-wrapper），
+// 这张图偶尔加载失败/还没渲染好时整页是透明的，就会透出下面的原生网易云界面
+// —— 用户看到的就是"歌词页弹出来之后又出现主页面/正常页面"。
+// 给一层不透明底色，永远不可能透出原生界面。
+//
+// 【BUGS A3 修复】AMLL 自带 `#amll-view{background:#333}`。
+// 我们的 #101012 只挂在 open 类上 → 关闭瞬间类被移除，背景从 #101012 跳回 #333，
+// 就是用户看到的“从暗到亮跳一下”。滑动/盖住两个状态都要保持暗底。
+body.amll-lyric-page-open #amll-view,
+body.ams-lyric-sliding #amll-view,
+body.ams-lyric-covered #amll-view {
+	background: #101012;
+}
+
+// 【创作者行】Apple Music 里“创作者/DSP：xxx”就是一行"不渲染的歌词"：普通文字、压暗、
+// 略微虚化（吃到毛玻璃），没有任何胶囊/背板。撤销之前的玻璃胶囊块，改成和未播放歌词
+// 同款的低亮度 + 轻微模糊，纯文字排在歌词下方。
+body.amll-lyric-page-open .amll-contributors,
+body.ams-lyric-sliding .amll-contributors,
+body.ams-lyric-covered .amll-contributors {
+	opacity: 0.3 !important;
+	display: block;
+	width: auto;
+	max-width: none;
+	padding: 0;
+	margin-top: 16px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	color: rgba(255, 255, 255, 0.92);
+	font-size: 0.62em;
+	line-height: 1.5;
+	text-shadow: none;
+	// 和未播放歌词一样“吃到毛玻璃”——轻微高斯模糊
+	filter: blur(1.1px);
+}
+body.amll-lyric-page-open .amll-contributors a,
+body.ams-lyric-sliding .amll-contributors a,
+body.ams-lyric-covered .amll-contributors a {
+	color: rgba(255, 255, 255, 0.9);
+	text-decoration: none;
+}
+
+// 【修正】背景亮度回调。之前压到 brightness(.26) + saturate(.62)，
+// 流体背景基本看不见了（用户：原项目的流体背景被我改没了）。
+// Apple Music 的 Now Playing 是暗底但**保留可辨的流动色彩**，
+// 这里改成 saturate(1.15) brightness(.5)，靠下面的径向渐晕保证白字对比度。
+body.amll-lyric-page-open .amll-background-render-wrapper,
+body.ams-lyric-sliding .amll-background-render-wrapper,
+body.ams-lyric-covered .amll-background-render-wrapper {
+	// 【鼓点脉冲】背景缩放由 AudioBeatContext 直接写 transform（不用 CSS 变量）：
+	// 自定义属性会被所有后代继承，每帧写一次会让整棵歌词子树重算样式。
+	// 这里只保留合成层提示。
+	transform-origin: center center;
+	will-change: transform;
+
+	canvas {
+		filter: saturate(1.15) brightness(0.5) !important;
+		opacity: 1 !important;
+	}
+
+	// AMLL marks the real beat-paint mesh target with this attribute. Keep the
+	// Shell baseline at brightness(.5) when no cue exists, but let the verified
+	// native cue multiply it without requiring body[data-ams-perf].
+	&[data-amll-beat-paint="mesh"] > canvas {
+		filter: saturate(1.15) brightness(calc(0.5 * var(--amll-beat-brightness, 1))) !important;
+	}
+
+	// Shell vignette belongs to non-beat wrappers only. AMLL owns ::after on the
+	// mesh target for its independent, user-toggleable white halo. Restore the
+	// blend/opacity here because AMLL base ::after otherwise supplies screen/0.
+	&:not([data-amll-beat-paint="mesh"])::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		opacity: 1;
+		mix-blend-mode: normal;
+		background: radial-gradient(
+			120% 90% at 22% 30%,
+			rgba(0, 0, 0, 0.18) 0%,
+			rgba(0, 0, 0, 0.42) 55%,
+			rgba(0, 0, 0, 0.7) 100%
+		);
+	}
+}
+
+// 所有按钮的交互都要有过渡（用户要求：苹果的交互没有生硬的）。
+// 统一给壳内按钮加 hover/active 过渡，按下时轻微回弹缩放，
+// 曲线用 0.34/1.4 的轻微过冲（Apple 的按压回弹感）。
+// 缩放幅度压到 0.97（原 0.94 偏夸张）——HIG 的按压反馈应是克制的。
+#amshell-root button {
+	transition:
+		background-color 150ms var(--am-ease-hover),
+		color 150ms var(--am-ease-hover),
+		opacity 150ms var(--am-ease-hover),
+		transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+	&:active {
+		transform: scale(0.97);
+	}
+	// 侧栏行是铺满整栏宽的 30px 长条，缩放 = 整条明显抽搐一下。
+	// Apple Music 的侧栏按下只变底色，不缩放（用户：「左侧这些东西的点击动效太过明显」）。
+	&.ams-nav-row:active {
+		transform: none;
+	}
+}
+
+// 系统级「减少动态效果」（HIG Accessibility / Dark Mode 无障碍）：OS 开启后自动压掉动效，
+// 与设置页的手动「减少动画」开关（data-motion="reduced"）双保险，不依赖用户手动切换。
+@media (prefers-reduced-motion: reduce) {
+	#amshell-root,
+	#amshell-root *,
+	#amshell-root *::before,
+	#amshell-root *::after {
+		animation-duration: 0.001ms !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.001ms !important;
+		transition-delay: 0ms !important;
+	}
+}
+
+// 【性能·省电档】弱机（核显 / 3 代 i5 等）：实时 backdrop-filter 是全页最大 GPU 开销，
+// 全部去掉，改用 Glass 已有的半透明 tint 背景（仍好看，只是不做实时模糊）；常驻动画
+// （音量/播放波形、骨架脉冲）停掉；过渡压到 0.08s。歌词页是 AMLL 独立 root，不受此影响
+// （省电档会通过 amll-config 把它的流体背景转静态 + 降帧降精度）。
+#amshell-root[data-perf="low"] {
+	* {
+		backdrop-filter: none !important;
+		-webkit-backdrop-filter: none !important;
+	}
+	.ams-eq,
+	.ams-eq-track,
+	.am-skel-pulse {
+		animation: none !important;
+	}
+	* {
+		transition-duration: 0.08s !important;
+	}
+}
+// 【性能·均衡档】保留玻璃但模糊半径降到 12px（核显采样减半），停持续动画。
+#amshell-root[data-perf="mid"] {
+	--am-glass-blur: 12px;
+	.ams-eq,
+	.ams-eq-track,
+	.am-skel-pulse {
+		animation: none !important;
+	}
+}
