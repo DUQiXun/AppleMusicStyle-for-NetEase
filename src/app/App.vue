@@ -11,6 +11,7 @@ import WindowControls from "./components/WindowControls.vue";
 import { applyTheme, useSettings } from "./theme";
 import { ShortcutDispatcher, isShortcutRecording } from "./shortcuts";
 import { startMirror, playback } from "../ncm/store";
+import { installPublicLyricsBridge } from "../ncm/public-lyrics-bridge";
 import { ncmControls } from "../ncm/controls";
 import { startDualCrossfade } from "../ncm/dual-crossfade";
 import { createStrictAutoMix } from "../ncm/strict-automix";
@@ -190,6 +191,7 @@ onMounted(() => {
 	window.addEventListener("keyup", onGlobalKeyUp, true);
 	if (document.hasFocus()) onWindowFocus();
 	startMirror();
+	stopShellUI.push(installPublicLyricsBridge());
 	// 捕获音频直链（当前曲 + 预加载的下一曲），真双轨混音靠它拿流
 	startAudioSourceCapture();
 	// 监听 body class：任何来源的"关闭歌词页"都补上过渡

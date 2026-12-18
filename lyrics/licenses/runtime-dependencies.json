@@ -1,0 +1,162 @@
+[
+  {
+    "name": "@babel/runtime",
+    "version": "7.29.20",
+    "license": "MIT",
+    "file": "babel-runtime-7.29.20.txt",
+    "source": "Registry package @babel/runtime@7.29.20 / LICENSE",
+    "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+  },
+  {
+    "name": "bezier-easing",
+    "version": "2.1.0",
+    "license": "MIT",
+    "file": "bezier-easing-2.1.0.txt",
+    "source": "Registry package bezier-easing@2.1.0 / LICENSE",
+    "sha256": "32bfd1097d45b41ca6792bf07b389b26ee4045e7f7db28349f4199eef889c516"
+  },
+  {
+    "name": "css-vendor",
+    "version": "2.0.8",
+    "license": "MIT",
+    "file": "css-vendor-2.0.8.txt",
+    "source": "Registry package css-vendor@2.0.8 / LICENSE",
+    "sha256": "a352de177b9eb37afb3c37ba05bd71fdaaa9774d6b2c0d65d08adfde29870e7a"
+  },
+  {
+    "name": "hyphenate-style-name",
+    "version": "1.1.0",
+    "license": "BSD-3-Clause",
+    "file": "hyphenate-style-name-1.1.0.txt",
+    "source": "Registry package hyphenate-style-name@1.1.0 / LICENSE",
+    "sha256": "b87a4f179468c16de6b7c40e40d5c4fa0f93ac5950a5ca1cec22f55132ab256c"
+  },
+  {
+    "name": "is-in-browser",
+    "version": "1.1.3",
+    "license": "MIT",
+    "file": "is-in-browser-1.1.3.txt",
+    "source": "https://raw.githubusercontent.com/tuxsudo/is-in-browser/master/LICENSE (npm v1.1.3 declares MIT, npm tarball omits LICENSE)",
+    "sha256": "fe78d30fe8703b6a43f60b8cb87d534d71b07ff28fecdb5d3b3a481340d7988e"
+  },
+  {
+    "name": "jss",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-10.10.0.txt",
+    "source": "Registry package jss@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-camel-case",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-camel-case-10.10.0.txt",
+    "source": "Registry package jss-plugin-camel-case@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-compose",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-compose-10.10.0.txt",
+    "source": "Registry package jss-plugin-compose@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-default-unit",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-default-unit-10.10.0.txt",
+    "source": "Registry package jss-plugin-default-unit@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-expand",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-expand-10.10.0.txt",
+    "source": "Registry package jss-plugin-expand@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-extend",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-extend-10.10.0.txt",
+    "source": "Registry package jss-plugin-extend@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-global",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-global-10.10.0.txt",
+    "source": "Registry package jss-plugin-global@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-nested",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-nested-10.10.0.txt",
+    "source": "Registry package jss-plugin-nested@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-props-sort",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-props-sort-10.10.0.txt",
+    "source": "Registry package jss-plugin-props-sort@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-rule-value-function",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-rule-value-function-10.10.0.txt",
+    "source": "Registry package jss-plugin-rule-value-function@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-rule-value-observable",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-rule-value-observable-10.10.0.txt",
+    "source": "Registry package jss-plugin-rule-value-observable@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-template",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-template-10.10.0.txt",
+    "source": "Registry package jss-plugin-template@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-plugin-vendor-prefixer",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-plugin-vendor-prefixer-10.10.0.txt",
+    "source": "Registry package jss-plugin-vendor-prefixer@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "jss-preset-default",
+    "version": "10.10.0",
+    "license": "MIT",
+    "file": "jss-preset-default-10.10.0.txt",
+    "source": "Registry package jss-preset-default@10.10.0 / LICENSE",
+    "sha256": "88da8c3605fa04dfb796365884c44017d0dc474d5a44852959c76bd9cd1772a4"
+  },
+  {
+    "name": "symbol-observable",
+    "version": "1.2.0",
+    "license": "MIT",
+    "file": "symbol-observable-1.2.0.txt",
+    "source": "Registry package symbol-observable@1.2.0 / license",
+    "sha256": "a2d1b73a87aba97d475ee920f2dbbf147291a094568431144e350fd1f3469904"
+  }
+]

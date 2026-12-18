@@ -1,0 +1,32 @@
+# Third-party notices
+
+## Apple Music-like Lyrics
+
+Apple Music-like Lyrics core lyric renderer, by SteveXMH (Steve-xmh) and the AMLL contributors. Upstream tag [v3.1.0](https://github.com/amll-dev/applemusic-like-lyrics/tree/ebb5942fb850b61c676477de96f440c18aa75c07), exact commit `ebb5942fb850b61c676477de96f440c18aa75c07`, package/core version 0.1.0. [Upstream corresponding source archive](https://github.com/amll-dev/applemusic-like-lyrics/archive/refs/tags/v3.1.0.zip). That revision uses GNU GPL version 3, included as `LICENSE`. Unmodified renderer sources needed by this plugin are provided under `vendor/amll-core/src` in this plugin's build source. The AppleMusicShellLyrics bridge, parser and UI are provided under GPL-3.0-only. This is not the discontinued upstream BetterNCM plugin and contains no upstream BetterNCM host modification code.
+
+## Bundled JavaScript dependency notices
+
+Version, license, and verbatim license-file provenance are in `licenses/runtime-dependencies.json`. For rebuilds, exact dependency distributions and integrity checks are pinned in `package-lock.json`. Build tools are not shipped inside the plugin.
+
+| Package | Version | License | Notice |
+| --- | --- | --- | --- |
+| @babel/runtime | 7.29.20 | MIT | [License text](licenses/babel-runtime-7.29.20.txt) |
+| bezier-easing | 2.1.0 | MIT | [License text](licenses/bezier-easing-2.1.0.txt) |
+| css-vendor | 2.0.8 | MIT | [License text](licenses/css-vendor-2.0.8.txt) |
+| hyphenate-style-name | 1.1.0 | BSD-3-Clause | [License text](licenses/hyphenate-style-name-1.1.0.txt) |
+| is-in-browser | 1.1.3 | MIT | [License text](licenses/is-in-browser-1.1.3.txt) |
+| jss | 10.10.0 | MIT | [License text](licenses/jss-10.10.0.txt) |
+| jss-plugin-camel-case | 10.10.0 | MIT | [License text](licenses/jss-plugin-camel-case-10.10.0.txt) |
+| jss-plugin-compose | 10.10.0 | MIT | [License text](licenses/jss-plugin-compose-10.10.0.txt) |
+| jss-plugin-default-unit | 10.10.0 | MIT | [License text](licenses/jss-plugin-default-unit-10.10.0.txt) |
+| jss-plugin-expand | 10.10.0 | MIT | [License text](licenses/jss-plugin-expand-10.10.0.txt) |
+| jss-plugin-extend | 10.10.0 | MIT | [License text](licenses/jss-plugin-extend-10.10.0.txt) |
+| jss-plugin-global | 10.10.0 | MIT | [License text](licenses/jss-plugin-global-10.10.0.txt) |
+| jss-plugin-nested | 10.10.0 | MIT | [License text](licenses/jss-plugin-nested-10.10.0.txt) |
+| jss-plugin-props-sort | 10.10.0 | MIT | [License text](licenses/jss-plugin-props-sort-10.10.0.txt) |
+| jss-plugin-rule-value-function | 10.10.0 | MIT | [License text](licenses/jss-plugin-rule-value-function-10.10.0.txt) |
+| jss-plugin-rule-value-observable | 10.10.0 | MIT | [License text](licenses/jss-plugin-rule-value-observable-10.10.0.txt) |
+| jss-plugin-template | 10.10.0 | MIT | [License text](licenses/jss-plugin-template-10.10.0.txt) |
+| jss-plugin-vendor-prefixer | 10.10.0 | MIT | [License text](licenses/jss-plugin-vendor-prefixer-10.10.0.txt) |
+| jss-preset-default | 10.10.0 | MIT | [License text](licenses/jss-preset-default-10.10.0.txt) |
+| symbol-observable | 1.2.0 | MIT | [License text](licenses/symbol-observable-1.2.0.txt) |

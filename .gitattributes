@@ -1,0 +1,3 @@
+installer/src/OneClick.xaml -text
+installer/src/*.cs -text
+installer/src/setup.manifest -text

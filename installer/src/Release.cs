@@ -1,0 +1,1 @@
+internal static partial class Setup { const string PluginHash="58339fbffa0f457361655a5849c972f590907dba29a6ead7d602a714bd17993f"; const string LyricsHash="b2c232e2efc8498a72e8a105f315dc75894d1d8e9184eb77bc1e9653108e3fd8"; }

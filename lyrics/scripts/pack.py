@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-only
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+
+base = Path(__file__).resolve().parent.parent
+items = json.loads((base / 'licenses/runtime-dependencies.json').read_text())
+runtime_files = ['manifest.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/runtime-dependencies.json']
+runtime_files += [f'licenses/{item["file"]}' for item in items]
+payload = {name: (base / name).read_bytes() for name in runtime_files}
+payload['ams-lyrics.js'] = (base / 'dist/ams-lyrics.js').read_bytes()
+out = base / 'dist/AppleMusicShellLyrics.plugin'
+with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as f:
+    for name, data in sorted(payload.items()):
+        entry = zipfile.ZipInfo(name, (2024, 2, 21, 0, 0, 0))
+        entry.compress_type = zipfile.ZIP_DEFLATED
+        entry.external_attr = 0o100644 << 16
+        f.writestr(entry, data, compresslevel=9)
+with zipfile.ZipFile(out, 'r') as f:
+    assert f.testzip() is None
+    assert sorted(f.namelist()) == sorted(payload)
+    for name, data in payload.items():
+        assert f.read(name) == data
+print(f'{out.name} {out.stat().st_size} bytes sha256:{hashlib.sha256(out.read_bytes()).hexdigest()}')

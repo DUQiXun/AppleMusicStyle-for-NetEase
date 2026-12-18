@@ -1,0 +1,22 @@
+{
+  "manifest_version": 1,
+  "name": "AppleMusicShell 歌词",
+  "slug": "AppleMusicShellLyrics",
+  "author": "DUQiXun; renderer by SteveXMH / AMLL contributors",
+  "author_links": [
+    "https://github.com/DUQiXun/AppleMusicStyle-for-NetEase",
+    "https://github.com/amll-dev/applemusic-like-lyrics"
+  ],
+  "description": "AppleMusicShell 逐字歌词；由 AMLL 渲染。不修改宿主安全策略。",
+  "version": "0.1.0",
+  "type": "extension",
+  "ncm3-compatible": true,
+  "betterncm_version": ">=1.0.0",
+  "injects": {
+    "Main": [
+      {
+        "file": "ams-lyrics.js"
+      }
+    ]
+  }
+}

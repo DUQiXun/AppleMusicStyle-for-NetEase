@@ -1,0 +1,162 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Name="SetupWindow" Title="Apple Music Style · 安装助手"
+        Width="830" Height="580" MinWidth="640" MinHeight="490"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResize" Background="{DynamicResource ShellBrush}"
+        FontFamily="Segoe UI, Microsoft YaHei UI" TextOptions.TextFormattingMode="Display"
+        Foreground="{DynamicResource TextBrush}" KeyboardNavigation.TabNavigation="Cycle">
+   <Window.Resources>
+      <SolidColorBrush x:Key="ShellBrush" Color="#1C1D22"/>
+      <SolidColorBrush x:Key="TextBrush" Color="#F5F4F7"/>
+      <SolidColorBrush x:Key="MutedBrush" Color="#BAB9C6"/>
+      <SolidColorBrush x:Key="LineBrush" Color="#3F404B"/>
+      <SolidColorBrush x:Key="PanelBrush" Color="#23242B"/>
+      <SolidColorBrush x:Key="TrayBrush" Color="#25252D"/>
+      <SolidColorBrush x:Key="TrayGlowBrush" Color="#787190"/>
+      <SolidColorBrush x:Key="TrayPinkBrush" Color="#A77580"/>
+      <SolidColorBrush x:Key="BadgeBrush" Color="#303541"/>
+      <SolidColorBrush x:Key="BadgeTextBrush" Color="#E0E8F7"/>
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#EBE8F0"/>
+      <SolidColorBrush x:Key="PrimaryTextBrush" Color="#22232B"/>
+      <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ActionBrush" Color="#272830"/>
+      <SolidColorBrush x:Key="ActionHoverBrush" Color="#31323D"/>
+      <SolidColorBrush x:Key="FocusBrush" Color="#9EB9F4"/>
+      <SolidColorBrush x:Key="ReadyBrush" Color="#A9E3C9"/>
+      <SolidColorBrush x:Key="WarnBrush" Color="#F2CB99"/>
+      <SolidColorBrush x:Key="ErrorBrush" Color="#FFC6C9"/>
+      <SolidColorBrush x:Key="AccentBrush" Color="#C8CCF3"/>
+      <Style TargetType="TextBlock">
+         <Setter Property="TextWrapping" Value="Wrap"/>
+         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      </Style>
+      <Style x:Key="ActionStyle" TargetType="Button">
+         <Setter Property="FontSize" Value="13"/>
+         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+         <Setter Property="Background" Value="{DynamicResource ActionBrush}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+         <Setter Property="Padding" Value="14,0"/>
+         <Setter Property="MinHeight" Value="38"/>
+         <Setter Property="MinWidth" Value="65"/>
+         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+         <Setter Property="Cursor" Value="Hand"/>
+         <Setter Property="Template">
+            <Setter.Value>
+               <ControlTemplate TargetType="Button">
+                  <Grid>
+                     <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="11">
+                        <ContentPresenter x:Name="ActionLabel" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+                     </Border>
+                     <Border x:Name="FocusRing" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2" CornerRadius="12" IsHitTestVisible="False" Visibility="Collapsed"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActionHoverBrush}"/></Trigger>
+                     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusBrush}"/></Trigger>
+                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+                     <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow"/><Setter TargetName="ActionLabel" Property="Opacity" Value="0.58"/></Trigger>
+                  </ControlTemplate.Triggers>
+               </ControlTemplate>
+            </Setter.Value>
+         </Setter>
+      </Style>
+      <Style x:Key="PrimaryActionStyle" BasedOn="{StaticResource ActionStyle}" TargetType="Button">
+         <Setter Property="FontWeight" Value="SemiBold"/>
+         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+         <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+         <Setter Property="MinWidth" Value="112"/>
+         <Setter Property="Template">
+            <Setter.Value>
+               <ControlTemplate TargetType="Button">
+                  <Grid>
+                     <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="11">
+                        <ContentPresenter x:Name="ActionLabel" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+                     </Border>
+                     <Border x:Name="FocusRing" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2" CornerRadius="12" IsHitTestVisible="False" Visibility="Collapsed"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/></Trigger>
+                     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusBrush}"/></Trigger>
+                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+                     <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                        <Setter Property="Cursor" Value="Arrow"/>
+                        <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActionBrush}"/>
+                        <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+                     </Trigger>
+                  </ControlTemplate.Triggers>
+               </ControlTemplate>
+            </Setter.Value>
+         </Setter>
+      </Style>
+   </Window.Resources>
+   <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="31*" MinWidth="180"/><ColumnDefinition Width="69*" MinWidth="420"/></Grid.ColumnDefinitions>
+      <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource TrayBrush}"/>
+      <Grid Grid.Column="0" ClipToBounds="True">
+         <Grid x:Name="Decorations" IsHitTestVisible="False" Focusable="False">
+            <Ellipse Width="255" Height="230" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-96,-88,0,0" Fill="{DynamicResource TrayGlowBrush}" Opacity="0.48">
+               <Ellipse.Effect><BlurEffect Radius="68" RenderingBias="Quality"/></Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="252" Height="218" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-115,-110" Fill="{DynamicResource TrayPinkBrush}" Opacity="0.32">
+               <Ellipse.Effect><BlurEffect Radius="77" RenderingBias="Quality"/></Ellipse.Effect>
+            </Ellipse>
+         </Grid>
+         <StackPanel VerticalAlignment="Top" Margin="24,34,18,0">
+            <Border Width="72" Height="72" CornerRadius="22" HorizontalAlignment="Left" Margin="0,0,0,27"
+                    BorderThickness="1" Background="{DynamicResource BadgeBrush}" BorderBrush="{DynamicResource LineBrush}">
+               <Grid>
+                  <Path x:Name="LogoMotion" Width="38" Height="34" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round" Stroke="{DynamicResource AccentBrush}" Stretch="Uniform"
+                        Data="M0,17 L7,17 12,7 18,29 24,3 29,21 34,14 38,14"/>
+               </Grid>
+            </Border>
+            <TextBlock Text="Apple Music Style" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,10"/>
+            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,27,0,12"/>
+            <TextBlock x:Name="StepCheck" Text="01  检查环境" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,11"/>
+            <TextBlock x:Name="StepInstall" Text="02  安装组件" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,11"/>
+            <TextBlock x:Name="StepVerify" Text="03  校验文件" Foreground="{DynamicResource MutedBrush}" FontSize="13"/>
+         </StackPanel>
+      </Grid>
+      <Grid Grid.Column="1" Margin="30,25,30,20">
+         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+         <ScrollViewer x:Name="MainScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="1,4,6,12" Focusable="False">
+            <StackPanel>
+               <DockPanel LastChildFill="False" Margin="0,0,0,12" Panel.ZIndex="1">
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource BadgeBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="10,3">
+                     <TextBlock x:Name="ReleaseTag" Text="公开版 0.1.0" Foreground="{DynamicResource BadgeTextBrush}" FontWeight="SemiBold" FontSize="11" MaxWidth="175" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  </Border>
+               </DockPanel>
+               <TextBlock Text="一键安装" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,17"/>
+               <Border x:Name="StatusCard" AutomationProperties.AutomationId="SetupStatus"
+                       Padding="15,12" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="13">
+                  <StackPanel>
+                     <DockPanel>
+                        <Ellipse x:Name="StatusDot" DockPanel.Dock="Left" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,6,9,0" IsHitTestVisible="False"/>
+                        <TextBlock x:Name="StatusTitle" Text="准备检查" FontSize="15" FontWeight="SemiBold" AutomationProperties.AutomationId="SetupStatusTitle"/>
+                     </DockPanel>
+                     <TextBlock x:Name="StatusSummary" TextWrapping="Wrap" Text="正在检查兼容性。" Margin="16,6,0,0" FontSize="13" LineHeight="18" Foreground="{DynamicResource MutedBrush}"/>
+                     <ProgressBar x:Name="WorkingBar" Height="4" Margin="16,12,0,3" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource LineBrush}"
+                                  IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="正在处理；尚未完成"/>
+                  </StackPanel>
+               </Border>
+               <StackPanel x:Name="Checks" Margin="0,13,0,0"/>
+            </StackPanel>
+         </ScrollViewer>
+         <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource LineBrush}" Padding="0,13,0,0">
+            <StackPanel>
+               <TextBlock x:Name="SetupNotice" FontSize="13" FontWeight="SemiBold"
+                          Foreground="{DynamicResource WarnBrush}" Margin="0,0,0,12"
+                          Text="请先退出网易云音乐。一次安装界面和歌词；不会覆盖旧插件。"/>
+               <WrapPanel HorizontalAlignment="Right">
+               <Button x:Name="HelpButton" Style="{StaticResource ActionStyle}" Content="说明" TabIndex="0" Margin="0,0,7,0" AutomationProperties.AutomationId="Help"/>
+               <Button x:Name="CheckButton" Style="{StaticResource ActionStyle}" Content="重新检查" TabIndex="1" Margin="0,0,7,0" AutomationProperties.AutomationId="Check"/>
+               <Button x:Name="RollbackButton" Style="{StaticResource ActionStyle}" Content="还原" Visibility="Collapsed" TabIndex="2" Margin="0,0,7,0" IsEnabled="False" AutomationProperties.AutomationId="Rollback"/>
+               <Button x:Name="InstallButton" Style="{StaticResource PrimaryActionStyle}" Content="安装" TabIndex="3" IsEnabled="False" AutomationProperties.AutomationId="Install"/>
+               </WrapPanel>
+            </StackPanel>
+         </Border>
+      </Grid>
+   </Grid>
+</Window>
