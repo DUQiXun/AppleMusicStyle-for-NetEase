@@ -20,13 +20,15 @@ import { idleVolume } from "./idle-volume";
 import { getNativeSeekTarget, ncmControls } from "./controls";
 import { getNCMState, getNCMStore, playback, readUserVolume, useNCMStore } from "./store";
 import { getCachedTempo, warmTempo, tempoUnavailable } from "./tempo";
-import { getSeamMatch, warmSeam, warmSeamPair, type SeamMatch } from "./seam";
+import { getSeamMatch, getMeasuredEdgeBeat, warmSeam, warmSeamPair, type SeamMatch } from "./seam";
 import { getVocalCue, warmVocal } from "./vocal";
 import { getOptionalMixPlan } from "./optional-mix-plan";
 import { getSongUrl } from "./api";
 import { getNativePlaybackIdentity, getPlaybackDecision, isUserPlaybackSeeking, wasRecentManualPlaybackAdvanceFrom } from "./play-mode-bridge";
 import { queueItemId } from "./play-mode-decision";
 import type { NCMPlaying } from "./types";
+import { incomingRateAt, vocalTempo } from "./tempo-envelope";
+export { incomingRateAt } from "./tempo-envelope";
 import { alignNearGrids, readNearMixBeat } from "./mix-near-grid";
 
 /** 从逆向引擎输出的 (times,values) 曲线上取当前时刻的值，线性插值。 */
@@ -220,7 +222,7 @@ function buildBGraph(el: HTMLAudioElement, url: string): boolean {
 	try {
 		lp = ctx.createBiquadFilter();
 		lp.type = "lowpass";
-		// 网易云 AutoMix EQ 曲线（AutoMix_完整逆向文档）：B 低通 500Hz→20kHz，500ms 扫完。
+		// Initial cutoff is used only by the optional allowed Web Audio route.
 		lp.frequency.value = 500;
 		lp.Q.value = 0.7;
 		g = ctx.createGain();
@@ -322,12 +324,6 @@ export function pickMixRate(bpmA: number, bpmB: number): number {
 	}
 	if (!isFinite(best)) return Math.min(1.28, Math.max(0.78, r));
 	return best;
-}
-
-/** B follows the untouched native A, then glides to native speed before handover. */
-export function incomingRateAt(startRate: number, progress: number, wide = false): number {
-	const t = Math.max(0, Math.min(1, (progress - (wide ? .43 : .2)) / (wide ? .44 : .65)));
-	return startRate + (1 - startRate) * t * t * (3 - 2 * t);
 }
 
 /**
@@ -768,6 +764,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 	/** 本轮交叉起始变速倍数（用于 t>0.65 回正插值到 1.0，使交还 native 时 tempo 连续） */
 	let startRate = 1;
 	let activeWideTempo = false;
+	let activeRateDeadline = 1;
 	/** 本轮 A 路（native）的目标倍速，用于 AutoMix 双曲对速 */
 	let startRateA = 1;
 	/** native 速率是否真的写入成功（原生无该方法时为 false，B 路仍独立变速） */
@@ -1396,6 +1393,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 		activePlan = null;
 		activeEnginePlan = false;
 		activeWideTempo = false;
+		activeRateDeadline = 1;
 		beatEntry = undefined;
 		activeSeam = null;
 		activeAlbumBoundary = false;
@@ -2458,17 +2456,16 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 		// 人声结构（通用）：当前曲最后一句人声结束、下一首第一句人声开始。
 		// 有歌词才用；纯音乐/伴奏没有歌词时 vocalA/vocalB 为 null，自动退回节拍/等功率逻辑。
 		if (isAutomix) {
-			warmVocal(currentId);
+			warmVocal(currentAudioId);
 			warmVocal(nextId);
 		}
-		const vocalA = getVocalCue(String(track.id));
+		const vocalA = getVocalCue(currentAudioId);
 		const vocalB = nextId ? getVocalCue(nextId) : null;
-		// 本地运行逆向出的 automixEffect：用已有 BPM + 人声首尾 + 时长构造 AutoInput。
+		// Analyze the two source tempos independently.
 		const bpmA = getCachedTempo(`cur:${currentAudioId}`)?.bpm ?? 0;
 		const bpmB = nextId ? (getCachedTempo(`nxt:${nextId}`)?.bpm ?? 0) : 0;
 		const durB = selection?.durationMs ?? 0;
-		// BPM 分析是异步/可能因版权直链拿不到而缺失；真双轨不能因此永远不排计划。
-		// 缺失时用 120 BPM 中性值让引擎先出结构计划，后续分析成功会重新计算。
+		// Optional structuring is independent of live playback receipts.
 		// Fix the plan at start: analysis finishing during overlap must not change the envelope.
 		const autoPlan = phase === "out" || startingIncoming
 			? activePlan : getOptionalMixPlan(String(track.id), nextId);
@@ -2513,7 +2510,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 				seamScore,
 				seamOk,
 				seamAligned,
-				// 诊断用：映射逆向文档的策略优先级（当前可稳拿 rhythm / vocal / crossfade）。
+				// Diagnostic hints are not proof that the audio entered a particular mode.
 				strategy: seamAligned ? "verified-seam" : albumBoundary ? "album-boundary" : autoPlan?.strategy ?? (seamAligned
 					? "rhythm"
 					: vocalA && vocalB && dur - (vocalA.endMs ?? 0) <= 15000 && (vocalB.startMs ?? 99999) <= 15000
@@ -2624,7 +2621,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 		// Both decks must run at native speed through a strict handover.
 		const speedMatch = opt.speedMatch();
 		const aBeatPosition = strictSelectionPosition ?? playback.position;
-		const localGridA = beatMatch ? readNearMixBeat(currentAudioId, aBeatPosition, dur) : null;
+		const localGridA = beatMatch ? (getMeasuredEdgeBeat(curSeamUrl,"tail",aBeatPosition,dur,bpmA) ?? readNearMixBeat(currentAudioId, aBeatPosition, dur)) : null;
 		const outT = localGridA ?? getCachedTempo(`cur:${currentAudioId}`);
 		// confidence 太低的分析结果不能用来对齐拍子：拍点位置是猜的。0.15 为放宽后的信任门槛。
 		const outTrust = outT && outT.confidence >= 0.15 ? outT : null;
@@ -2748,7 +2745,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 			const desiredOffsetMs = useEnginePlan && autoPlan &&
 				Math.min(Math.max(1200, Math.min(30000, autoPlan.fadeMs)), remain - NATIVE_ADVANCE_TAIL_MS) >= autoPlan.fadeMs - 150
 				? autoPlan.bStartMs : 0;
-			const localGridB = beatMatch ? readNearMixBeat(nextId, desiredOffsetMs, durB) : null;
+			const localGridB = beatMatch ? (getMeasuredEdgeBeat(nextSeamUrl,"head",desiredOffsetMs,durB,bpmB) ?? readNearMixBeat(nextId, desiredOffsetMs, durB)) : null;
 			const inT = localGridB ?? getCachedTempo(`nxt:${nextId}`);
 			const inTrust = inT && inT.confidence >= 0.5 ? inT : null;
 			let rate = 1;
@@ -2761,10 +2758,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 			startRateA = rateA;
 			rateRestored = false;
 			dbgRate = rate;
-			// 【结构感知起播】beatOffset 只用于判断拍点，绝不能直接当起播位置（旧 bug：
-			// B 从歌曲中段开始，交还 native 后歌词/进度错位）。这里改为：
-			// - 有下一首歌词时间轴：从“第一句人声前 fadeMs”起播，交叉结束时人声正好进入；
-			// - 无歌词：从 0 起播，退回节拍/等功率交叉。
+			// Without a verified seam or an optional authored cue, retain the beginning of B.
 			let offset = 0;
 			// 计划/接缝都是“理想时长”；如果进入窗口偏晚，按实际剩余时间缩短，
 			// 保证交叉在曲尾前结束（否则 t 永远到不了 1，native 不会 handover）。
@@ -2809,7 +2803,14 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 					if(candidateAlignment.accepted) {rate=endpoint; wide=true;}
 				}
 			}
-			startRate = dbgRate = rate;
+			// Reserve the full phase-correction window before calculating the speed ramp.
+            const plan=vocalTempo(rate,wide,vocalB?.startMs,offset*1000+360,crossFadeMs);
+            rate=plan.rate;
+            if (rate!==1 && (!prewarmEl || prewarmForId!==nextId || prewarmEl.readyState<2 ||
+                 !enablePitchCorrection(prewarmEl))) rate=1;
+            if (rate===1) wide=false;
+            activeRateDeadline=plan.deadline;
+            startRate = dbgRate = rate;
 			const effectiveRateA = nativeRateApplied ? rateA : 1;
 			startRateA = effectiveRateA;
 			// 结构计划决定 B 从哪里进；beatOffset 仅做此起点附近的短距离相位修正，
@@ -2895,7 +2896,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 				return;
 			}
 			const t = Math.max(0, Math.min(1, (mixTime() - startedAt) / (activeFadeMs || fadeMs)));
-			el.playbackRate = incomingRateAt(startRate, t, activeWideTempo);
+			el.playbackRate = incomingRateAt(startRate, t, activeWideTempo, activeRateDeadline);
 			rateRestored = Math.abs(el.playbackRate - 1) <= 1e-6;
 			// The visual layer uses this same timeline for the mid-fade lyric switch.
 			// 第二首歌词由 ams-ui-prefetch-next 提前缓存，真正切歌时直接命中。
@@ -2985,7 +2986,12 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 					// native source at the same commanded level. Make the final
 					// 250 ms transparent; do not boost gain to guess at loudness.
 					const eqEnd = Math.max(0, 1 - (1 - t) * (activeFadeMs || fadeMs) / 250);
-					const cutoff = Number.isFinite(planEq) ? planEq! : 20000;
+					// The public mixer may shape a same-origin incoming deck without
+                    // touching the outgoing native stream or coloring a verified seam.
+                    const shaped = !!getBGraph(aux) && isAutomix && !activeSeam && !activeAlbumBoundary;
+                    const open = Math.min(1, t / .42);
+                    const localCutoff = shaped ? 1800 * Math.pow(20000/1800, open*open*(3-2*open)) : 20000;
+                    const cutoff = Number.isFinite(planEq) ? planEq! : localCutoff;
 					setBLowpass(aux, cutoff + (20000 - cutoff) * eqEnd * eqEnd * (3 - 2 * eqEnd));
 					if (t < 1 || !result.zero) return;
 				} else if (!safeSetVolume(Math.min(1, gainA * frozenVol), true)) {
@@ -2998,12 +3004,7 @@ export function startDualCrossfade(opt: DualOpts): () => void {
 					// EQ：有真实计划时用计划 EQ 曲线（B 低通 500→20k），否则按 500ms 扫频。
 					const eqT = Math.min(1, (mixTime() - startedAt) / 500);
 					setBLowpass(el, planEq ?? 500 * Math.pow(40, eqT));
-					// 变速保持恒定，不在淡入末端把 B 拉回 1.0：之前 t>0.65 的“回正”
-					// 会让用户听到第二首在中段突然减速再恢复，正是“切歌瞬间一顿”的来源。
-					// 交还 native 时由 nativeRate 接管；native 不支持时保持 B 的目标速率，
-					// 由 cleanup 恢复 1.0，避免两路速率在交叉末段对撞。
-					el.playbackRate = incomingRateAt(startRate, t);
-					rateRestored = Math.abs(el.playbackRate - 1) <= 1e-6;
+					// The shared envelope above already set the incoming speed.
 				}
 			} catch {
 				bail();

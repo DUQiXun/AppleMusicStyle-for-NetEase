@@ -1,7 +1,8 @@
+import { edgeOnsets, measuredNearBeat } from "./measured-pulse";
 import { analyzeSeamPcm, matchSeamFeaturesAsync, SEAM_SEARCH_MS, type SeamFeatures, type SeamMatch } from "./seam-features";
 export type { SeamMatch } from "./seam-features";
 
-interface Signature { generation: number; head: SeamFeatures; tail: SeamFeatures; bpm: number; durationMs: number }
+interface Signature { generation: number; head: SeamFeatures; tail: SeamFeatures; headPulses: number[]; tailPulses: number[]; bpm: number; durationMs: number }
 interface CacheEntry { signature: Signature | null; attempts: number; retryAt: number; updatedAt: number; durationHintMs: number }
 const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_DURATION_MS = 8 * 60 * 1000;
@@ -181,7 +182,8 @@ async function buildSig(url: string, bpm: number, durationMs: number): Promise<S
 		tail = analyzeSeamPcm(channels, audio.sampleRate, 0, "tail");
 	}
 	if (!head || !tail) return null;
-	return { generation: ++generation, head, tail,
+	const headPulses=edgeOnsets(head), tailPulses=head===tail ? headPulses : edgeOnsets(tail);
+	return { generation: ++generation, head, tail, headPulses, tailPulses,
 		bpm: Number.isFinite(bpm) && bpm >= 40 && bpm <= 260 ? bpm : 120, durationMs: decodedMs };
 }
 
@@ -234,6 +236,14 @@ export function warmSeamPair(urlA: string, urlB: string): void {
 	}).catch(() => { /* temporary analysis failure never enters the playback path */ })
 		.finally(() => pairPending.delete(key));
 	pairPending.set(key, work);
+}
+
+/** Query only the bounded onset indexes already computed for a complete, duration-checked decode. */
+export function getMeasuredEdgeBeat(url:string|null,side:"head"|"tail",positionMs:number,durationMs:number,hintBpm:number) {
+ const sig=url ? sigs.get(url)?.signature : null;
+ if(!sig || !Number.isFinite(durationMs) || durationMs<=0 ||
+    Math.abs(sig.durationMs-durationMs)>Math.max(150,durationMs*.001)) return null;
+ return measuredNearBeat(side==="tail"?sig.tailPulses:sig.headPulses,hintBpm,positionMs,durationMs);
 }
 
 /** Cache-only absolute cues: never decode or search from a playback tick. */
