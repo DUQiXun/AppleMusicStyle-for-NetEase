@@ -26,7 +26,7 @@ foreach($ref in 'PresentationFramework.dll','PresentationCore.dll','WindowsBase.
 $options+=('/win32manifest:'+(Join-Path $source 'setup.manifest'))
 $options+=('/resource:'+(Join-Path $source 'OneClick.xaml')+',Public.Setup.xaml')
 $options+=$assetArgs
-foreach($f in 'Detection.cs','Installer.cs','Ui.cs','Verify.cs','AssemblyInfo.cs','Release.cs'){$options+=(Join-Path $source $f)}
+foreach($f in 'Detection.cs','UpgradeInstaller.cs','Ui.cs','UpgradeVerify.cs','AssemblyInfo.cs','Release.cs'){$options+=(Join-Path $source $f)}
 & $csc @options
 if($LASTEXITCODE -ne 0){throw 'C# compilation failed'}
 Get-FileHash -Algorithm SHA256 -LiteralPath $out

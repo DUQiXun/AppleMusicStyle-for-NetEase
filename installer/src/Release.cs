@@ -1,1 +1,4 @@
-internal static partial class Setup { const string PluginHash="58339fbffa0f457361655a5849c972f590907dba29a6ead7d602a714bd17993f"; const string LyricsHash="b2c232e2efc8498a72e8a105f315dc75894d1d8e9184eb77bc1e9653108e3fd8"; }
+internal static partial class Setup {
+    const string PluginHash="d2854b6fe2e0d0e543c9efe5b0f53b14bb99a56279f3a9861bd2686491fa4bb9";
+    const string LyricsHash="3b327117e71cc17e64b31c5cbb704eb9b2abccdcfe22429370943431292fb2fc";
+}

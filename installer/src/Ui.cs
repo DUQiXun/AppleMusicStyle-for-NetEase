@@ -11,11 +11,11 @@ internal static partial class Setup{
  bool busy=false;string host=null;
  Action<bool> working=(b)=>{busy=b;check.IsEnabled=!b;help.IsEnabled=!b;install.IsEnabled=!b&&host!=null;bar.IsIndeterminate=b&&SystemParameters.ClientAreaAnimation;bar.Visibility=bar.IsIndeterminate?Visibility.Visible:Visibility.Collapsed;};
  Func<Task> detect=async delegate {host=null;working(true);show("正在检查","仅核对兼容的网易云音乐版本。","AccentBrush");try{
- host=await Task.Run(()=>Locate());var rt=Path.Combine(Path.GetDirectoryName(host),"msimg32.dll");bool offline=await Task.Run(()=>Present(rt,RuntimeHash));
- show("可以安装",offline?"已检测到 BetterNCM 1.3.4，可离线安装界面和歌词。":"首次安装将从 GitHub 下载并校验 BetterNCM 1.3.4。","ReadyBrush");
+ host=await Task.Run(()=>Locate());var rt=Path.Combine(Path.GetDirectoryName(host),"msimg32.dll");var pair=await Task.Run(()=>InspectPair(Profile()));bool offline=await Task.Run(()=>Present(rt,RuntimeHash));install.Content=pair==PairState.PublicV010?"升级":pair==PairState.Current?"完成校验":"安装";
+ show(pair==PairState.PublicV010?"可以升级旧公开版":"可以安装",offline?"已检测到 BetterNCM 1.3.4，可离线安装界面和歌词。":"首次安装将从 GitHub 下载并校验 BetterNCM 1.3.4。","ReadyBrush");
  }catch(Exception e){host=null;show("未就绪",e.Message,"WarnBrush");}finally{working(false);}};
  check.Click+=async delegate{if(!busy)await detect();};
- help.Click+=delegate{MessageBox.Show(win,"支持 Windows x64 网易云音乐 3.1.45.205680（x64）和默认 BetterNCM 配置目录。\n\n首次安装按需下载 BetterNCM 1.3.4，已有相同版本时不联网。一次安装界面和歌词组件。不会替换不同版本的插件，不修改账号或歌单。安装完成后重新打开网易云音乐。\n\n源码与许可："+Repo,"安装说明",MessageBoxButton.OK,MessageBoxImage.Information);};
+ help.Click+=delegate{MessageBox.Show(win,"支持 Windows x64 网易云音乐 3.1.45.205680（x64）和默认 BetterNCM 配置目录。\n\n首次安装按需下载 BetterNCM 1.3.4，已有相同版本时不联网。同时安装界面和歌词组件；仅允许从完整的公开 0.1.0 升级，不会覆盖其他版本，不修改账号或歌单。安装完成后重新打开网易云音乐。\n\n源码与许可："+Repo,"安装说明",MessageBoxButton.OK,MessageBoxImage.Information);};
  install.Click+=async delegate{if(busy||host==null)return;string target=host;working(true);show("正在处理","检查文件与权限…","AccentBrush");try{
  await Task.Run(delegate {
   Stopped();HostPath(target);

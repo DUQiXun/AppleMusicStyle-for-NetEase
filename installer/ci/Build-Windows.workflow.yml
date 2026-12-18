@@ -1,0 +1,54 @@
+# Proposed GitHub Actions workflow. Place in .github/workflows/ once the two
+# exact public input archives are in installer/Inputs or a trusted build step.
+name: Build and verify public Windows installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build x64 Windows setup from pinned public inputs
+        shell: pwsh
+        working-directory: installer
+        run: ./Build.ps1
+      - name: Run Windows WPF and fresh-install fixture
+        shell: pwsh
+        working-directory: installer
+        run: |
+          $p=[System.Diagnostics.ProcessStartInfo]::new((Resolve-Path 'dist/AppleMusicStyle-for-NetEase-Setup-win-x64.exe').Path,'--verify')
+          $p.UseShellExecute=$false
+          $p.CreateNoWindow=$true
+          $p.WindowStyle='Hidden'
+          $p.RedirectStandardOutput=$true
+          $p.RedirectStandardError=$true
+          $child=[System.Diagnostics.Process]::Start($p)
+          if (!$child.WaitForExit(60000)) { throw 'Fixture timed out' }
+          $output=$child.StandardOutput.ReadToEnd()
+          $errors=$child.StandardError.ReadToEnd()
+          $output
+          if ($child.ExitCode -ne 0 -or $errors -or $output -notmatch 'PASS: Windows window') { throw "Fixture failed: $errors" }
+          Set-Content -LiteralPath './dist/verification.txt' -Encoding utf8NoBOM -Value $output
+          $exe='AppleMusicStyle-for-NetEase-Setup-win-x64.exe'
+          $hash=(Get-FileHash -LiteralPath "./dist/$exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "./dist/$exe.sha256" -Encoding ascii -Value "$hash  $exe"
+      - name: Verify clean upgrade using prior pinned pair, if supplied
+        shell: pwsh
+        working-directory: installer
+        run: |
+          if (Test-Path -LiteralPath './Inputs-Previous') {
+            ./ci/Verify-Upgrade.ps1 -PreviousInputs './Inputs-Previous'
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: public-windows-installer
+          path: |
+            installer/dist/AppleMusicStyle-for-NetEase-Setup-win-x64.exe
+            installer/dist/AppleMusicStyle-for-NetEase-Setup-win-x64.exe.sha256
+            installer/dist/verification.txt
+          if-no-files-found: error

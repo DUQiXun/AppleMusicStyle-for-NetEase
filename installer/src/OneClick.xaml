@@ -125,7 +125,7 @@
             <StackPanel>
                <DockPanel LastChildFill="False" Margin="0,0,0,12" Panel.ZIndex="1">
                   <Border DockPanel.Dock="Right" Background="{DynamicResource BadgeBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="10,3">
-                     <TextBlock x:Name="ReleaseTag" Text="公开版 0.1.0" Foreground="{DynamicResource BadgeTextBrush}" FontWeight="SemiBold" FontSize="11" MaxWidth="175" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                     <TextBlock x:Name="ReleaseTag" Text="公开完整版 0.2.0" Foreground="{DynamicResource BadgeTextBrush}" FontWeight="SemiBold" FontSize="11" MaxWidth="175" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </Border>
                </DockPanel>
                <TextBlock Text="一键安装" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,17"/>
@@ -148,7 +148,7 @@
             <StackPanel>
                <TextBlock x:Name="SetupNotice" FontSize="13" FontWeight="SemiBold"
                           Foreground="{DynamicResource WarnBrush}" Margin="0,0,0,12"
-                          Text="请先退出网易云音乐。一次安装界面和歌词；不会覆盖旧插件。"/>
+                          Text="请先退出网易云音乐。一次安装界面和歌词；仅升级匹配的旧公开版。"/>
                <WrapPanel HorizontalAlignment="Right">
                <Button x:Name="HelpButton" Style="{StaticResource ActionStyle}" Content="说明" TabIndex="0" Margin="0,0,7,0" AutomationProperties.AutomationId="Help"/>
                <Button x:Name="CheckButton" Style="{StaticResource ActionStyle}" Content="重新检查" TabIndex="1" Margin="0,0,7,0" AutomationProperties.AutomationId="Check"/>
