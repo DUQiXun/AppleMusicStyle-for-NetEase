@@ -1,5 +1,7 @@
 # AppleMusicStyle-for-NetEase
 
+> **演示视频与下载版本不同。** 视频使用原版 R19，目前未在此仓库发布。[v0.1.0](https://github.com/DUQiXun/AppleMusicStyle-for-NetEase/releases/tag/v0.1.0) 是早期精简版，不含动态封面、换歌时的动封衔接或流体歌词背景；[v0.2.0 预发行版](https://github.com/DUQiXun/AppleMusicStyle-for-NetEase/releases/tag/v0.2.0) 接回了部分相关效果，但不是视频中的原版 R19，也未完成 Windows 真机回归。下方功能列表描述的是当前公开源码，不是 v0.1.0 的功能清单。
+
 给 Windows 版网易云音乐换上 Apple Music 风格的界面。项目原名 AppleMusicShell，基于 BetterNCM，不是独立播放器，也不是 Apple 或网易的官方项目。
 
 ## Windows 一键安装
